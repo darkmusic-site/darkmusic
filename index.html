@@ -318,7 +318,7 @@
         .footer-link { color: var(--text-muted); text-decoration: none; display: block; margin-bottom: 12px; font-size: 0.9rem; transition: color 0.2s; }
         .footer-link:hover { color: var(--primary); }
         
-        /* CLASS HIDDEN STANDAR (TIDAK MENGUNCI PAKSA DASHBOARD/NAV) */
+        /* CLASS HIDDEN STANDAR */
         .hidden { display: none !important; }
         
         @media (max-width: 992px) {
@@ -377,7 +377,7 @@
                     <a onclick="showSection('my-releases')">Katalog Saya</a>
                     <a onclick="showSection('earnings-history')">Analitik &amp; Royalti</a>
                     <a onclick="showSection('withdraw')">Tarik Dana</a>
-                    <a id="admin-link-mobile" onclick="showSection('admin-panel')" style="color: var(--primary);">Admin Panel</a>
+                    <a id="admin-link-mobile" class="hidden" onclick="showSection('admin-panel')" style="color: var(--primary);">Admin Panel</a>
                     <hr class="dropdown-divider">
                     <button onclick="logout()" class="btn-logout">Keluar</button>
                 </div>
