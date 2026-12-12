@@ -15,6 +15,7 @@
     <title>VanTone | Distribusi Musik Global</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
@@ -73,9 +74,90 @@
         .nav-logo img { height: 35px; width: auto; }
         .nav-logo span { color: white; font-weight: 800; font-size: 1.4rem; letter-spacing: 1px; }
         
-        .nav-menu-desktop { display: flex; gap: 24px; }
+        .nav-menu-desktop { display: flex; align-items: center; gap: 24px; }
         .nav-menu-desktop a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: color 0.2s; }
         .nav-menu-desktop a:hover { color: var(--primary); }
+
+        .btn-nav-login {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-nav-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(255, 0, 80, 0.4);
+        }
+
+        /* NAV USER SAAT LOGIN */
+        .nav-user-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .nav-user-links {
+            display: flex;
+            gap: 16px;
+        }
+        .nav-user-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .nav-user-links a:hover { color: var(--primary); }
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            cursor: pointer;
+            background: var(--card-bg);
+            padding: 5px 12px 5px 6px;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+        }
+        .profile-trigger img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .profile-trigger span {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+        }
+        .dropdown {
+            position: absolute;
+            right: 0;
+            top: 48px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            width: 220px;
+            padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            display: none;
+            z-index: 10000;
+        }
+        .dropdown.active { display: block; }
+        .dropdown a {
+            display: block;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .dropdown a:hover { color: var(--primary); }
         
         .hamburger-toggle { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
         .hamburger-toggle .bar { width: 25px; height: 2px; background-color: white; transition: all 0.3s; }
@@ -176,16 +258,71 @@
         .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--primary); }
         .faq-item.active .faq-content { max-height: 200px; }
 
+        /* --- DASHBOARD DARK THEME OVERRIDE --- */
+        #dashboard-content {
+            background-color: var(--dark);
+            color: var(--text-main);
+            min-height: 80vh;
+            padding: 30px 0 60px;
+        }
+        .dash-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .dash-card label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .dash-card input[type="text"],
+        .dash-card input[type="email"],
+        .dash-card input[type="number"],
+        .dash-card input[type="date"],
+        .dash-card input[type="file"],
+        .dash-card select {
+            background: #1a1a1a;
+            border: 1px solid #2c2c2c;
+            color: #fff;
+            border-radius: 12px;
+            padding: 12px 14px;
+            width: 100%;
+            margin-bottom: 14px;
+        }
+        .dash-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .dash-table th {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .dash-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        #admin-panel .card-light {
+            color: #111 !important;
+        }
+
         /* --- FOOTER MAIN AREA --- */
         .footer-main { background: #000000; color: white; padding: 80px 0 30px; border-top: 1px solid var(--border-color); }
         .footer-link { color: var(--text-muted); text-decoration: none; display: block; margin-bottom: 12px; font-size: 0.9rem; transition: color 0.2s; }
         .footer-link:hover { color: var(--primary); }
         
-        /* --- PROTEKSI TOTAL AREA BACKEND AGAR TIDAK BOCOR KE UI --- */
-        .hidden, #dashboard-content, #nav-guest, #nav-user { display: none !important; }
+        /* CLASS HIDDEN STANDAR (TIDAK MENGUNCI PAKSA DASHBOARD/NAV) */
+        .hidden { display: none !important; }
         
         @media (max-width: 992px) {
-            .nav-menu-desktop { display: none; }
+            .nav-menu-desktop, .nav-user-links { display: none; }
             .mobile-only-links { display: block; }
             .dropdown-panel { width: 100%; right: -100%; border-left: none; }
             .dropdown-panel.open { right: 0; }
@@ -202,25 +339,56 @@
             <img src="images/vantonelogo.png" alt="Vantone Musik Logo" onerror="this.src='vantonelogo.png';">
             <span>VANTONE</span>
         </a>
-        <nav class="nav-menu-desktop">
-            <a href="index.html" style="color: var(--primary);">Home</a>
-            <a href="what-is-vantone.html">What is VanTone</a>
-            <a href="about.html">About</a>
-            <a href="outservice.html">Our Services</a>
-            <a href="faq-vantone.html">FAQ</a>
-            <a href="pricing.html">Pricing</a>
-            <a href="sell.html">Sell Your Music</a>
-        </nav>
-        <button class="hamburger-toggle" id="hamburgerBtn" aria-label="Toggle Menu">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-        </button>
+
+        <!-- NAVIGASI SAAT BELUM LOGIN (GUEST) -->
+        <div id="nav-guest" style="display: flex; align-items: center; gap: 20px;">
+            <nav class="nav-menu-desktop">
+                <a href="index.html" style="color: var(--primary);">Home</a>
+                <a href="what-is-vantone.html">What is VanTone</a>
+                <a href="about.html">About</a>
+                <a href="outservice.html">Our Services</a>
+                <a href="faq-vantone.html">FAQ</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="sell.html">Sell Your Music</a>
+            </nav>
+            <button onclick="login()" class="btn-nav-login">Login</button>
+            <button class="hamburger-toggle" id="hamburgerBtn" aria-label="Toggle Menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+
+        <!-- NAVIGASI SAAT SUDAH LOGIN (USER / ADMIN) -->
+        <div id="nav-user" class="nav-user-bar hidden">
+            <nav class="nav-user-links">
+                <a onclick="showSection('library')">Rilis Baru</a>
+                <a onclick="showSection('my-releases')">Katalog Saya</a>
+                <a onclick="showSection('earnings-history')">Analitik &amp; Royalti</a>
+                <a onclick="showSection('withdraw')">Tarik Dana</a>
+                <a id="admin-link" class="hidden" onclick="showSection('admin-panel')" style="color: var(--primary); font-weight: 800;">Admin Panel</a>
+            </nav>
+
+            <div class="profile-trigger" onclick="toggleProfile(event)">
+                <img id="user-photo" src="https://via.placeholder.com/40" alt="User">
+                <span id="user-name-display">User</span>
+                <div id="profile-dropdown" class="dropdown">
+                    <a onclick="showSection('library')">+ Rilis Lagu Baru</a>
+                    <a onclick="showSection('my-releases')">Katalog Saya</a>
+                    <a onclick="showSection('earnings-history')">Analitik &amp; Royalti</a>
+                    <a onclick="showSection('withdraw')">Tarik Dana</a>
+                    <a id="admin-link-mobile" onclick="showSection('admin-panel')" style="color: var(--primary);">Admin Panel</a>
+                    <hr class="dropdown-divider">
+                    <button onclick="logout()" class="btn-logout">Keluar</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- DROPDOWN SLIDE PANEL -->
+    <!-- DROPDOWN SLIDE PANEL (GUEST MOBILE) -->
     <div class="dropdown-panel" id="dropdownPanel">
         <div class="dropdown-section mobile-only-links">
+            <button onclick="login()" class="btn-nav-login" style="width: 100%; margin-bottom: 14px; padding: 12px;">Login / Masuk Akun</button>
             <a href="index.html" class="dropdown-link">Home</a>
             <a href="what-is-vantone.html" class="dropdown-link">What is VanTone</a>
             <a href="about.html" class="dropdown-link">About</a>
@@ -247,17 +415,16 @@
     </div>
 </header>
 
-<!-- BACKEND STUB (DIISOLASI TOTAL) -->
-<nav id="nav-guest" class="hidden"></nav>
-<nav id="nav-user" class="hidden"></nav>
-
 <!-- KONTEN UTAMA HALAMAN HOME -->
-<div id="landing-page" style="background-color: #000000; display: block !important; position: relative; z-index: 1;">
+<div id="landing-page" style="background-color: #000000; position: relative; z-index: 1;">
     <section class="hero-soundon">
         <div class="container">
             <h1>Distribute and promote<br>your music <span>globally</span></h1>
             <p>Platform terintegrasi all-in-one skala premium untuk musisi dan label independen. Ekspor karyamu ke ranah internasional dengan kendali penuh.</p>
-            <a href="outservice.html" class="btn-soundon">Jelajahi Lebih Lanjut</a>
+            <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+                <button onclick="login()" class="btn-soundon">Mulai Rilis Sekarang</button>
+                <a href="outservice.html" class="btn-soundon" style="background: transparent; border: 1px solid #333;">Jelajahi Lebih Lanjut</a>
+            </div>
         </div>
     </section>
 
@@ -330,13 +497,199 @@
     </section>
 </div>
 
-<!-- DILOCK SEMENTARA AGAR TIDAK MERUSAK UI PADA DISPLAY MOBILE -->
+<!-- DASHBOARD USER & ADMIN (AKTIF OTOMATIS SETELAH LOGIN) -->
 <main id="dashboard-content" class="hidden">
-    <section id="library"><input type="file" id="audio-file"><input type="file" id="artwork-file"><input type="text" id="song-title"><input type="text" id="artist-name"><input type="text" id="song-writer"><input type="text" id="song-producer"><select id="genre"></select><input type="date" id="release-date"><input type="checkbox" id="check-copyright"><input type="checkbox" id="check-royalty"><button id="btn-submit"></button><p id="total-release-count">0</p><p id="user-balance">0.00</p></section>
-    <section id="my-releases"><tbody id="my-release-body"></tbody></section>
-    <section id="earnings-history"><canvas id="analyticsChart"></canvas><tbody id="royalty-table-body"></tbody><tbody id="earnings-table-body"></tbody><p id="total-streams-display">0</p><p id="top-song-display">-</p></section>
-    <section id="withdraw"><span id="user-balance-wd">0.00</span><input type="text" id="wd-paypal-name"><input type="email" id="wd-paypal-email"></section>
-    <section id="admin-panel"><input type="text" id="admin-user-id"><input type="number" id="admin-amount"><input type="text" id="admin-royalty-uid"><input type="text" id="admin-royalty-title"><input type="text" id="admin-royalty-platform"><input type="number" id="admin-royalty-streams"><input type="number" id="admin-royalty-amount"><div id="admin-release-list"></div></section>
+    <div class="container">
+        <div class="dash-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <h2 style="font-size: 1.4rem;">Halo, <span id="user-name-welcome" style="color: var(--primary);">Artis</span> 👋</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Kelola distribusi musik, kredit royalti, dan penarikan dana Anda.</p>
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div>
+                    <span style="font-size: 11px; color: var(--text-muted);">Total Rilis</span>
+                    <p id="total-release-count" style="font-size: 1.3rem; font-weight: 800;">0</p>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: var(--text-muted);">Saldo Royalti</span>
+                    <p style="font-size: 1.3rem; font-weight: 800; color: #2ecc71;">$<span id="user-balance">0.00</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: UPLOAD & RILIS BARU -->
+        <section id="library" class="dashboard">
+            <div id="upload-teaser" class="dash-card" style="text-align: center; padding: 40px 20px;">
+                <h3 style="margin-bottom: 10px;">Siap Merilis Lagu Baru ke 150+ Platform?</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px;">Pastikan file audio dan artwork cover 3000x3000px Anda sudah siap.</p>
+                <button onclick="showUploadForm()" class="btn-soundon">+ Buat Rilis Baru</button>
+            </div>
+
+            <div id="real-upload-form" class="dash-card hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Form Distribusi Rilis Baru</h3>
+                    <button onclick="hideUploadForm()" style="background: #222; color: #fff; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer;">Batal</button>
+                </div>
+
+                <label>File Audio Master (WAV / MP3)</label>
+                <input type="file" id="audio-file" accept="audio/*">
+                <div id="audio-preview-container" class="hidden" style="margin-bottom: 14px;">
+                    <audio id="audio-preview-player" controls style="width: 100%;"></audio>
+                </div>
+
+                <label>Artwork Cover (Wajib 3000x3000px JPG/PNG)</label>
+                <input type="file" id="artwork-file" accept="image/jpeg,image/png">
+                <p id="error-artwork-dimen" class="hidden" style="color: #ff4d4d; font-size: 12px; margin-bottom: 10px;">⚠️ Resolusi gambar wajib minimal 3000x3000 piksel!</p>
+                <div id="artwork-preview-container" class="hidden" style="margin-bottom: 14px;">
+                    <img id="artwork-preview-img" src="" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid #333;">
+                </div>
+
+                <label>Judul Lagu</label>
+                <input type="text" id="song-title" placeholder="Contoh: Malam di Banda Aceh">
+
+                <label>Nama Artis Utama</label>
+                <input type="text" id="artist-name" placeholder="Nama Panggung Artis">
+                <p id="info-artist-locked" class="hidden" style="color: #ffa500; font-size: 12px; margin-top: -8px; margin-bottom: 12px;">🔒 Nama artis dikunci sesuai rilisan Anda yang telah disetujui.</p>
+
+                <label>Nama Penulis Lirik / Komposer</label>
+                <input type="text" id="song-writer" placeholder="Nama lengkap penulis lagu">
+
+                <label>Nama Produser / Arranger</label>
+                <input type="text" id="song-producer" placeholder="Nama produser musik">
+
+                <label>Genre Utama</label>
+                <select id="genre">
+                    <option value="Pop">Pop</option>
+                    <option value="Electronic">Electronic / EDM</option>
+                    <option value="Dangdut">Dangdut / Koplo</option>
+                    <option value="Hip-Hop/Rap">Hip-Hop / Rap</option>
+                    <option value="Rock">Rock</option>
+                    <option value="R&B/Soul">R&amp;B / Soul</option>
+                    <option value="Acoustic/Folk">Acoustic / Folk</option>
+                </select>
+
+                <label>Tanggal Rilis</label>
+                <input type="date" id="release-date">
+
+                <label>Pilih Toko Digital (<span id="selected-count">4</span> dipilih) — <a onclick="toggleAllStores()" style="color: var(--primary); cursor: pointer;">Pilih Semua / Batal</a></label>
+                <div class="store-grid" style="margin-bottom: 18px;">
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Spotify" checked onchange="hitungPilihan()"> Spotify</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Apple Music" checked onchange="hitungPilihan()"> Apple Music</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="TikTok" checked onchange="hitungPilihan()"> TikTok &amp; CapCut</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="YouTube Music" checked onchange="hitungPilihan()"> YouTube Music &amp; Content ID</label>
+                </div>
+
+                <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; margin-bottom: 10px;">
+                    <input type="checkbox" id="check-copyright" style="width: auto; margin-top: 3px;">
+                    <span>Saya menjamin 100% kepemilikan hak cipta dan mematuhi Anti-Fraud Policy VanTone.</span>
+                </label>
+
+                <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; margin-bottom: 20px;">
+                    <input type="checkbox" id="check-royalty" style="width: auto; margin-top: 3px;">
+                    <span>Saya menyetujui skema bagi hasil royalti 80% Artis / 20% Platform.</span>
+                </label>
+
+                <div id="upload-progress-container" class="hidden" style="background: #222; border-radius: 99px; height: 8px; overflow: hidden; margin-bottom: 8px;">
+                    <div id="upload-progress-bar" style="background: var(--primary); width: 0%; height: 100%; transition: width 0.3s;"></div>
+                </div>
+                <p id="upload-status-text" class="hidden" style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;"></p>
+
+                <button id="btn-submit" onclick="distribute()" class="btn-soundon" style="width: 100%;">AJUKAN DISTRIBUSI</button>
+            </div>
+        </section>
+
+        <!-- SECTION 2: KATALOG RILIS SAYA -->
+        <section id="my-releases" class="dashboard dash-card">
+            <h3 style="margin-bottom: 16px;">Katalog Rilis Saya</h3>
+            <div style="overflow-x: auto;">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Judul &amp; Artis</th>
+                            <th>Tanggal Rilis</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="my-release-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ANALITIK & RIWAYAT PENDAPATAN -->
+        <section id="earnings-history" class="dashboard hidden">
+            <div class="dash-card">
+                <h3 style="margin-bottom: 16px;">Statistik Streaming</h3>
+                <div style="display: flex; gap: 30px; margin-bottom: 20px;">
+                    <div>
+                        <span style="font-size: 12px; color: var(--text-muted);">Total Streams</span>
+                        <p id="total-streams-display" style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">0</p>
+                    </div>
+                    <div>
+                        <span style="font-size: 12px; color: var(--text-muted);">Lagu Terpopuler</span>
+                        <p id="top-song-display" style="font-size: 1.2rem; font-weight: 700;">-</p>
+                    </div>
+                </div>
+                <div style="height: 220px;"><canvas id="analyticsChart"></canvas></div>
+            </div>
+
+            <div class="dash-card">
+                <h3 style="margin-bottom: 14px;">Rincian Pendapatan Per Lagu</h3>
+                <div style="overflow-x: auto;">
+                    <table class="dash-table">
+                        <thead><tr><th>Judul</th><th>Platform</th><th>Streams</th><th>Royalti</th></tr></thead>
+                        <tbody id="royalty-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <h3 style="margin-bottom: 14px;">Riwayat Penarikan Dana</h3>
+                <div style="overflow-x: auto;">
+                    <table class="dash-table">
+                        <thead><tr><th>Tanggal</th><th>Metode</th><th>Jumlah</th><th>Status</th></tr></thead>
+                        <tbody id="earnings-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: TARIK DANA -->
+        <section id="withdraw" class="dashboard dash-card hidden">
+            <h3 style="margin-bottom: 8px;">Penarikan Royalti (PayPal)</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Saldo tersedia untuk ditarik: <strong style="color: #2ecc71;">$<span id="user-balance-wd">0.00</span></strong></p>
+            <label>Nama Pemilik Akun PayPal</label>
+            <input type="text" id="wd-paypal-name" placeholder="Nama lengkap sesuai akun PayPal">
+            <label>Alamat Email PayPal</label>
+            <input type="email" id="wd-paypal-email" placeholder="email@paypal.com">
+            <button onclick="requestWithdraw()" class="btn-soundon">Ajukan Penarikan</button>
+        </section>
+
+        <!-- SECTION 5: ADMIN PANEL -->
+        <section id="admin-panel" class="dashboard hidden">
+            <div class="dash-card">
+                <h3 style="margin-bottom: 16px; color: var(--primary);">Admin Panel — Kontrol Rilis &amp; Saldo</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+                    <div>
+                        <h4 style="margin-bottom: 10px;">Update Saldo Manual</h4>
+                        <input type="text" id="admin-user-id" placeholder="UID Artis">
+                        <input type="number" id="admin-amount" placeholder="Nominal Saldo ($)">
+                        <button onclick="updateBalance()" class="btn-nav-login">Update Saldo</button>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 10px;">Tambah Laporan Royalti</h4>
+                        <input type="text" id="admin-royalty-uid" placeholder="UID Artis">
+                        <input type="text" id="admin-royalty-title" placeholder="Judul Lagu">
+                        <input type="text" id="admin-royalty-platform" placeholder="Platform (mis. Spotify)">
+                        <input type="number" id="admin-royalty-streams" placeholder="Jumlah Streams">
+                        <input type="number" id="admin-royalty-amount" placeholder="Royalti ($)">
+                        <button onclick="submitRoyaltyAndAnalytics()" class="btn-nav-login">Kirim Royalti</button>
+                    </div>
+                </div>
+            </div>
+            <div id="admin-release-list"></div>
+        </section>
+    </div>
 </main>
 
 <!-- FOOTER -->
@@ -359,7 +712,8 @@
             <div>
                 <h4 style="margin-bottom: 15px; font-weight: 800;">Kebijakan Hukum</h4>
                 <a href="privacy-policy.html" class="footer-link">Privacy Policy</a>
-                <a href="terms-of-service.html" class="footer-link">Terms & Service</a>
+                <a href="terms-of-service.html" class="footer-link">Terms &amp; Service</a>
+                <a href="Anti-Fraud-Policy.html" class="footer-link">Anti-Fraud Policy</a>
                 <a href="contact.html" class="footer-link">Contact Support</a>
             </div>
         </div>
