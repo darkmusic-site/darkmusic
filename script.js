@@ -15,6 +15,10 @@ const provider = new firebase.auth.GoogleAuthProvider();
 
 const ADMIN_EMAIL = "samsungsultra665@gmail.com";
 
+function isAdminUser(user) {
+    return Boolean(user && user.email && user.email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+}
+
 // ==========================================
 // MONITOR STATUS LOGIN
 // ==========================================
@@ -53,13 +57,25 @@ auth.onAuthStateChanged(user => {
         const adminLink = document.getElementById('admin-link');
         const adminLinkMobile = document.getElementById('admin-link-mobile');
 
-        if(user.email === ADMIN_EMAIL) {
-            if(adminLink) adminLink.classList.remove('hidden');
-            if(adminLinkMobile) adminLinkMobile.classList.remove('hidden');
+        if(isAdminUser(user)) {
+            if(adminLink) {
+                adminLink.classList.remove('hidden');
+                adminLink.style.display = 'inline-block';
+            }
+            if(adminLinkMobile) {
+                adminLinkMobile.classList.remove('hidden');
+                adminLinkMobile.style.display = 'block';
+            }
             loadAdminPanel();
         } else {
-            if(adminLink) adminLink.classList.add('hidden');
-            if(adminLinkMobile) adminLinkMobile.classList.add('hidden');
+            if(adminLink) {
+                adminLink.classList.add('hidden');
+                adminLink.style.display = 'none';
+            }
+            if(adminLinkMobile) {
+                adminLinkMobile.classList.add('hidden');
+                adminLinkMobile.style.display = 'none';
+            }
         }
     } else {
         if(landing) landing.classList.remove('hidden');
@@ -227,11 +243,11 @@ function toggleProfile(e) { e.stopPropagation(); document.getElementById('profil
 
 function showSection(id) {
     if (id === 'admin-panel') {
-        const currentUser = auth.currentUser;
-        if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
+        if (!isAdminUser(auth.currentUser)) {
             alert("Akses ditolak: Halaman ini khusus Administrator.");
             return;
         }
+        loadAdminPanel();
     }
 
     document.querySelectorAll('.dashboard').forEach(s => s.classList.add('hidden'));
@@ -452,7 +468,7 @@ function loadMyReleases(uid) {
 // ADMIN PANEL LOGIC (KREDIT PENULIS & PRODUSER LENGKAP)
 // ==========================================
 function loadAdminPanel() {
-    if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) return;
+    if (!isAdminUser(auth.currentUser)) return;
     const adminList = document.getElementById('admin-release-list');
     if(!adminList) return;
 
@@ -508,7 +524,7 @@ function loadAdminPanel() {
 }
 
 async function updateBalance() {
-    if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) return alert("Akses ditolak.");
+    if (!isAdminUser(auth.currentUser)) return alert("Akses ditolak.");
     const uid = document.getElementById('admin-user-id').value.trim();
     const amountStr = document.getElementById('admin-amount').value;
     const amount = parseFloat(amountStr);
@@ -530,7 +546,7 @@ async function updateBalance() {
 }
 
 async function updateStatus(id, newStatus) {
-    if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) return alert("Akses ditolak.");
+    if (!isAdminUser(auth.currentUser)) return alert("Akses ditolak.");
     if(confirm(`Ubah status rilis menjadi ${newStatus}?`)) {
         try {
             await db.collection('releases').doc(id).update({ 
@@ -671,7 +687,7 @@ function renderAnalyticsChart(labels, dataValues) {
 // LOGIKA ADMIN: INPUT ROYALTI & ANALITIK
 // ==========================================
 async function submitRoyaltyAndAnalytics() {
-    if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) return alert("Akses ditolak.");
+    if (!isAdminUser(auth.currentUser)) return alert("Akses ditolak.");
     const uid = document.getElementById('admin-royalty-uid').value.trim();
     const title = document.getElementById('admin-royalty-title').value.trim();
     const platform = document.getElementById('admin-royalty-platform').value.trim();
@@ -755,8 +771,8 @@ function lihatMetadataArtis(id) {
             `📊 DETAIL METADATA RILIS VANTONE\n\n` +
             `• Judul Lagu : ${d.title}\n` +
             `• Nama Artis : ${d.artist}\n` +
-            `• Penulis Lagu: ${d.writer || '-'}\n` +
-            `• Produser Musik: ${d.producer || '-'}\n` +
+            `• Penulis Lagu: ${d.writer || '-'}\n` +   // Menampilkan penulis di pop-up info artis
+            `• Produser Musik: ${d.producer || '-'}\n` + // Menampilkan produser di pop-up info artis
             `• Genre Musik: ${d.genre || '-'}\n` +
             `• Tanggal Rilis: ${d.releaseDate || '-'}\n` +
             `• Didistribusikan Ke: ${daftarToko}\n\n` +
