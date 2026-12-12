@@ -129,8 +129,8 @@ function listenToBalance(uid) {
 }
 
 async function requestWithdraw() {
-    console.log("Tombol Withdraw diklik...");
     const user = auth.currentUser;
+    if (!user) return alert("Silakan login terlebih dahulu!");
     
     const elName = document.getElementById('wd-paypal-name');
     const elEmail = document.getElementById('wd-paypal-email');
@@ -142,14 +142,32 @@ async function requestWithdraw() {
     }
 
     const paypalName = elName.value.trim();
-    const paypalEmail = elEmail.value.trim();
+    const paypalEmail = elEmail.value.trim().toLowerCase();
     const currentBalance = parseFloat(elBalance.innerText) || 0;
 
+    // 1. Cek kolom kosong
     if (!paypalName || !paypalEmail) {
-        alert("Mohon lengkapi Nama Pemilik dan Email PayPal!");
+        alert("⚠️ Mohon lengkapi Nama Pemilik dan Email PayPal!");
         return;
     }
 
+    // 2. Cek nama minimal 3 huruf & hanya huruf/spasi/titik/tanda hubung
+    const nameRegex = /^[a-zA-Z\s.'-]{3,}$/;
+    if (!nameRegex.test(paypalName)) {
+        elName.focus();
+        alert("⚠️ Nama Pemilik Akun PayPal tidak valid! Masukkan nama lengkap sesuai akun PayPal Anda (minimal 3 huruf).");
+        return;
+    }
+
+    // 3. Cek format email wajib valid (contoh: nama@gmail.com)
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(paypalEmail)) {
+        elEmail.focus();
+        alert("⚠️ Format Alamat Email PayPal tidak valid! Contoh yang benar: nama@gmail.com");
+        return;
+    }
+
+    // 4. Cek saldo (sesuai aturan minimum penarikan)
     if (currentBalance <= 0) {
         alert("Saldo Anda $0.00. Tidak ada saldo untuk ditarik.");
         return;
@@ -183,6 +201,7 @@ async function requestWithdraw() {
         }
     }
 }
+
 
 // ==========================================
 // RIWAYAT PENDAPATAN
@@ -828,3 +847,20 @@ async function hapusRilisDecline(id, judulLagu) {
         }
     }
 }
+function cekFormatPaypalRealtime() {
+    const emailInput = document.getElementById('wd-paypal-email');
+    const errEl = document.getElementById('wd-email-error');
+    if (!emailInput || !errEl) return;
+
+    const val = emailInput.value.trim();
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    if (val.length > 0 && !emailRegex.test(val)) {
+        errEl.classList.remove('hidden');
+        emailInput.style.borderColor = '#ff4d4d';
+    } else {
+        errEl.classList.add('hidden');
+        emailInput.style.borderColor = '#2c2c2c';
+    }
+}
+
