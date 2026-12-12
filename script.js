@@ -296,7 +296,9 @@ async function distribute() {
     const audioInput = document.getElementById('audio-file');
     const artworkInput = document.getElementById('artwork-file');
     const title = document.getElementById('song-title').value.trim();
+    const titleLanguage = document.getElementById('title-language') ? document.getElementById('title-language').value : 'Indonesian';
     const artist = document.getElementById('artist-name').value.trim();
+    const performerRole = document.getElementById('performer-role') ? document.getElementById('performer-role').value : 'Vocals';
     
     // AMBIL DATA INPUT PENULIS & PRODUSER BARU (SINKRON DENGAN HTML)
     const writer = document.getElementById('song-writer') ? document.getElementById('song-writer').value.trim() : '';
@@ -304,6 +306,13 @@ async function distribute() {
     
     const genre = document.getElementById('genre').value;
     const releaseDate = document.getElementById('release-date').value;
+    const lyricsLanguage = document.getElementById('lyrics-language') ? document.getElementById('lyrics-language').value : 'Indonesian';
+    const explicitContent = document.getElementById('explicit-content') ? document.getElementById('explicit-content').value : 'No';
+    const songLyrics = (lyricsLanguage === 'Instrumental' || !document.getElementById('song-lyrics'))
+        ? ''
+        : document.getElementById('song-lyrics').value.trim();
+    const aiCover = document.getElementById('ai-cover') ? document.getElementById('ai-cover').checked : false;
+    const aiAudio = document.getElementById('ai-audio') ? document.getElementById('ai-audio').checked : false;
     const stores = Array.from(document.querySelectorAll('.store-cb:checked')).map(cb => cb.value);
     
     const errorDimen = document.getElementById('error-artwork-dimen');
@@ -378,7 +387,9 @@ async function distribute() {
             uid: auth.currentUser.uid,
             email: auth.currentUser.email,
             title, 
+            titleLanguage,
             artist, 
+            performerRole,
             writer,      // Mengirim field penulis ke Firestore
             producer,    // Mengirim field produser ke Firestore
             audioLink: audioUrl,     
@@ -386,6 +397,11 @@ async function distribute() {
             stores, 
             genre, 
             releaseDate,
+            lyricsLanguage,
+            explicitContent,
+            lyrics: songLyrics,
+            aiCover,
+            aiAudio,
             status: 'Review',
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -431,6 +447,10 @@ function loadMyReleases(uid) {
             if(statusLagu === 'live' || statusLagu === 'approve') dotClass = "dot-live"; 
             if(statusLagu === 'decline') dotClass = "dot-decline"; 
 
+            const aiBadge = (d.aiAudio || d.aiCover)
+                ? `<span style="background:#262626; color:#ff759f; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px;">AI Tag</span>`
+                : "";
+
             let actionHTML = "-";
             
             if (statusLagu === 'live') {
@@ -450,8 +470,8 @@ function loadMyReleases(uid) {
             body.innerHTML += `
                 <tr>
                     <td>
-                        <div style="font-weight:700;">${d.title}</div>
-                        <div style="font-size:11px; color:#888;">${d.artist}</div>
+                        <div style="font-weight:700;">${d.title} ${aiBadge}</div>
+                        <div style="font-size:11px; color:#888;">${d.artist} (${d.performerRole || 'Vocals'})</div>
                     </td>
                     <td>${d.releaseDate || "-"}</td>
                     <td>
@@ -465,7 +485,7 @@ function loadMyReleases(uid) {
 }
 
 // ==========================================
-// ADMIN PANEL LOGIC (KREDIT PENULIS & PRODUSER LENGKAP)
+// ADMIN PANEL LOGIC (KREDIT PENULIS, PRODUSER, BAHASA, LIRIK & AI TAG LENGKAP)
 // ==========================================
 function loadAdminPanel() {
     if (!isAdminUser(auth.currentUser)) return;
@@ -484,17 +504,32 @@ function loadAdminPanel() {
             const d = doc.data();
             const linkAudio = d.audioLink || d.driveLink || "#";
             const linkArtwork = d.artworkLink || "https://via.placeholder.com/150?text=No+Artwork";
+            const safeLyrics = d.lyrics ? d.lyrics.replace(/</g, "&lt;").replace(/>/g, "&gt;") : "";
 
             adminList.innerHTML += `
                 <div class="card-light" style="border-bottom:1px solid #eee; padding:20px; background: #fff; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
                     <p style="margin:0"><strong>${d.title}</strong> - ${d.artist}</p>
                     
                     <p style="font-size:12px; color:#475569; margin: 6px 0; font-weight: 600;">
-                        ✍️ Penulis: <span style="color:#ff0050;">${d.writer || '-'}</span> | 🎛️ Produser: <span style="color:#ff0050;">${d.producer || '-'}</span>
+                        🌐 Bahasa Judul: <span style="color:#0f172a;">${d.titleLanguage || '-'}</span> | 🗣️ Bahasa Lirik: <span style="color:#0f172a;">${d.lyricsLanguage || '-'}</span> | 🔞 Explicit: <span style="color:#0f172a;">${d.explicitContent || 'No'}</span>
+                    </p>
+
+                    <p style="font-size:12px; color:#475569; margin: 6px 0; font-weight: 600;">
+                        🎤 Role: <span style="color:#ff0050;">${d.performerRole || 'Vocals'}</span> | ✍️ Penulis: <span style="color:#ff0050;">${d.writer || '-'}</span> | 🎛️ Produser: <span style="color:#ff0050;">${d.producer || '-'}</span>
+                    </p>
+
+                    <p style="font-size:12px; color:#475569; margin: 6px 0; font-weight: 600;">
+                        🤖 AI Cover: <span style="color:${d.aiCover ? '#ff0050' : '#16a34a'};">${d.aiCover ? 'YES' : 'NO'}</span> | 🤖 AI Audio/Vocals: <span style="color:${d.aiAudio ? '#ff0050' : '#16a34a'};">${d.aiAudio ? 'YES' : 'NO'}</span>
                     </p>
                     
-                    <p style="font-size:12px; color:#666; margin: 2px 0;">User: ${d.email}</p>
+                    <p style="font-size:12px; color:#666; margin: 2px 0;">User: ${d.email} | Genre: ${d.genre || '-'} | Rilis: ${d.releaseDate || '-'}</p>
                     
+                    ${safeLyrics ? `
+                    <details style="margin: 8px 0; font-size: 12px;">
+                        <summary style="cursor:pointer; font-weight:700; color:#ff0050;">📜 Lihat Lirik Lagu</summary>
+                        <pre style="white-space:pre-wrap; background:#f1f5f9; color:#0f172a; padding:10px; border-radius:6px; margin-top:6px; font-family:inherit;">${safeLyrics}</pre>
+                    </details>` : ''}
+
                     <div style="background:#f5f5f5; padding:8px; border-radius:6px; margin: 10px 0;">
                         <span style="font-size:11px; color:#555;">UID Artis: <strong>${d.uid}</strong></span>
                         <button onclick="navigator.clipboard.writeText('${d.uid}'); alert('UID dicopy!')" style="font-size:9px; margin-left:5px; cursor:pointer;">Copy</button>
@@ -769,11 +804,13 @@ function lihatMetadataArtis(id) {
         
         alert(
             `📊 DETAIL METADATA RILIS VANTONE\n\n` +
-            `• Judul Lagu : ${d.title}\n` +
-            `• Nama Artis : ${d.artist}\n` +
-            `• Penulis Lagu: ${d.writer || '-'}\n` +   // Menampilkan penulis di pop-up info artis
-            `• Produser Musik: ${d.producer || '-'}\n` + // Menampilkan produser di pop-up info artis
+            `• Judul Lagu : ${d.title} (${d.titleLanguage || '-'})\n` +
+            `• Nama Artis : ${d.artist} [${d.performerRole || 'Vocals'}]\n` +
+            `• Penulis Lagu: ${d.writer || '-'}\n` +
+            `• Produser Musik: ${d.producer || '-'}\n` +
             `• Genre Musik: ${d.genre || '-'}\n` +
+            `• Bahasa Lirik: ${d.lyricsLanguage || '-'} (Explicit: ${d.explicitContent || 'No'})\n` +
+            `• AI Tag: Cover=${d.aiCover ? 'Yes' : 'No'}, Audio=${d.aiAudio ? 'Yes' : 'No'}\n` +
             `• Tanggal Rilis: ${d.releaseDate || '-'}\n` +
             `• Didistribusikan Ke: ${daftarToko}\n\n` +
             `Status Lagu Anda saat ini aktif dan terverifikasi di seluruh platform dunia.`
