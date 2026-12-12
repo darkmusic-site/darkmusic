@@ -284,7 +284,8 @@
         .dash-card input[type="number"],
         .dash-card input[type="date"],
         .dash-card input[type="file"],
-        .dash-card select {
+        .dash-card select,
+        .dash-card textarea {
             background: #1a1a1a;
             border: 1px solid #2c2c2c;
             color: #fff;
@@ -292,6 +293,76 @@
             padding: 12px 14px;
             width: 100%;
             margin-bottom: 14px;
+            font-family: inherit;
+        }
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .ai-box {
+            background: #161616;
+            border: 1px solid #2c2c2c;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+        .ai-box-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ai-check-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: #ddd;
+        }
+        .ai-check-row:last-child { margin-bottom: 0; }
+        .ai-check-row input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+        }
+        .store-grid-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+            background: #161616;
+            border: 1px solid #2c2c2c;
+            border-radius: 14px;
+            padding: 14px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .store-grid-scroll .store-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 0;
+            font-size: 0.85rem;
+            color: #eaeaea;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+        }
+        .store-grid-scroll .store-item:hover {
+            background: rgba(255, 0, 80, 0.12);
+        }
+        .store-grid-scroll .store-item input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
         }
         .dash-table {
             width: 100%;
@@ -531,7 +602,7 @@
                     <button onclick="hideUploadForm()" style="background: #222; color: #fff; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer;">Batal</button>
                 </div>
 
-                <label>File Audio Master (WAV / MP3)</label>
+                <label>File Audio Master (WAV / FLAC / MP3)</label>
                 <input type="file" id="audio-file" accept="audio/*">
                 <div id="audio-preview-container" class="hidden" style="margin-bottom: 14px;">
                     <audio id="audio-preview-player" controls style="width: 100%;"></audio>
@@ -544,39 +615,182 @@
                     <img id="artwork-preview-img" src="" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid #333;">
                 </div>
 
-                <label>Judul Lagu</label>
-                <input type="text" id="song-title" placeholder="Contoh: Malam di Banda Aceh">
+                <div class="form-grid-2">
+                    <div>
+                        <label>Judul Lagu</label>
+                        <input type="text" id="song-title" placeholder="Contoh: Malam di Banda Aceh">
+                    </div>
+                    <div>
+                        <label>Bahasa Judul (Language of Title)</label>
+                        <select id="title-language">
+                            <option value="Indonesian">Indonesian</option>
+                            <option value="English">English</option>
+                            <option value="Javanese">Javanese</option>
+                            <option value="Malay">Malay</option>
+                            <option value="Arabic">Arabic</option>
+                            <option value="Hindi">Hindi</option>
+                            <option value="Korean">Korean</option>
+                            <option value="Japanese">Japanese</option>
+                            <option value="Spanish">Spanish</option>
+                        </select>
+                    </div>
+                </div>
 
-                <label>Nama Artis Utama</label>
-                <input type="text" id="artist-name" placeholder="Nama Panggung Artis">
-                <p id="info-artist-locked" class="hidden" style="color: #ffa500; font-size: 12px; margin-top: -8px; margin-bottom: 12px;">🔒 Nama artis dikunci sesuai rilisan Anda yang telah disetujui.</p>
+                <div class="form-grid-2">
+                    <div>
+                        <label>Nama Artis Utama</label>
+                        <input type="text" id="artist-name" placeholder="Nama Panggung Artis">
+                        <p id="info-artist-locked" class="hidden" style="color: #ffa500; font-size: 12px; margin-top: -8px; margin-bottom: 12px;">🔒 Nama artis dikunci sesuai rilisan Anda yang telah disetujui.</p>
+                    </div>
+                    <div>
+                        <label>Performer Role (Peran Penampil Utama)</label>
+                        <select id="performer-role">
+                            <option value="Vocals">Vocals (Vokalis Utama)</option>
+                            <option value="Background Vocals">Background Vocals</option>
+                            <option value="Producer / Beatmaker">Producer / Beatmaker</option>
+                            <option value="Remixer / DJ">Remixer / DJ</option>
+                            <option value="Guitar">Guitar</option>
+                            <option value="Piano / Keyboard">Piano / Keyboard</option>
+                            <option value="Ensemble / Band">Ensemble / Band</option>
+                            <option value="Instrumental">Instrumental (Tanpa Vokal)</option>
+                        </select>
+                    </div>
+                </div>
 
-                <label>Nama Penulis Lirik / Komposer</label>
-                <input type="text" id="song-writer" placeholder="Nama lengkap penulis lagu">
+                <div class="form-grid-2">
+                    <div>
+                        <label>Nama Penulis Lirik / Komposer</label>
+                        <input type="text" id="song-writer" placeholder="Nama lengkap penulis lagu">
+                    </div>
+                    <div>
+                        <label>Nama Produser / Arranger</label>
+                        <input type="text" id="song-producer" placeholder="Nama produser musik">
+                    </div>
+                </div>
 
-                <label>Nama Produser / Arranger</label>
-                <input type="text" id="song-producer" placeholder="Nama produser musik">
+                <div class="form-grid-2">
+                    <div>
+                        <label>Genre Utama (Lengkap Standar DSP Global)</label>
+                        <select id="genre">
+                            <optgroup label="Populer &amp; Nusantara">
+                                <option value="Pop">Pop</option>
+                                <option value="Indo Pop">Indo Pop / Pop Melayu</option>
+                                <option value="Dangdut">Dangdut / Koplo</option>
+                                <option value="Remix / DJ">Remix / DJ / Jedag-Jedug</option>
+                                <option value="Acoustic/Folk">Acoustic / Folk / Singer-Songwriter</option>
+                            </optgroup>
+                            <optgroup label="Electronic &amp; Dance">
+                                <option value="Electronic">Electronic / EDM</option>
+                                <option value="House">House / Deep House / Tech House</option>
+                                <option value="Phonk">Phonk / Drift Phonk / Brazilian Phonk</option>
+                                <option value="Trap">Trap / Bass / Dubstep</option>
+                                <option value="Trance">Trance / Progressive</option>
+                                <option value="Lo-Fi / Chillout">Lo-Fi / Chillout / Ambient</option>
+                            </optgroup>
+                            <optgroup label="Urban, Rock &amp; Lainnya">
+                                <option value="Hip-Hop/Rap">Hip-Hop / Rap</option>
+                                <option value="R&B/Soul">R&B / Soul</option>
+                                <option value="Rock">Rock / Alternative / Indie Rock</option>
+                                <option value="Metal">Metal / Punk / Hardcore</option>
+                                <option value="Jazz">Jazz / Blues</option>
+                                <option value="Reggae">Reggae / Ska / Dub</option>
+                                <option value="Classical">Classical / Instrumental</option>
+                                <option value="Religious / Nasyid">Religious / Nasyid / Gospel</option>
+                                <option value="Soundtrack">Soundtrack / Cinematic / Gaming</option>
+                                <option value="Children's Music">Children's Music / Nursery Rhymes</option>
+                                <option value="World">World / Regional / Traditional</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Tanggal Rilis</label>
+                        <input type="date" id="release-date">
+                    </div>
+                </div>
 
-                <label>Genre Utama</label>
-                <select id="genre">
-                    <option value="Pop">Pop</option>
-                    <option value="Electronic">Electronic / EDM</option>
-                    <option value="Dangdut">Dangdut / Koplo</option>
-                    <option value="Hip-Hop/Rap">Hip-Hop / Rap</option>
-                    <option value="Rock">Rock</option>
-                    <option value="R&B/Soul">R&amp;B / Soul</option>
-                    <option value="Acoustic/Folk">Acoustic / Folk</option>
-                </select>
+                <div class="form-grid-2">
+                    <div>
+                        <label>Bahasa Lirik (Lyrics Language)</label>
+                        <select id="lyrics-language" onchange="toggleLyricsBox()">
+                            <option value="Indonesian">Indonesian</option>
+                            <option value="English">English</option>
+                            <option value="Javanese">Javanese</option>
+                            <option value="Malay">Malay</option>
+                            <option value="Arabic">Arabic</option>
+                            <option value="Hindi">Hindi</option>
+                            <option value="Korean">Korean</option>
+                            <option value="Japanese">Japanese</option>
+                            <option value="Spanish">Spanish</option>
+                            <option value="Instrumental">Instrumental (Tanpa Lirik)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Konten Eksplisit (Explicit Content)</label>
+                        <select id="explicit-content">
+                            <option value="No">No — Aman untuk semua usia</option>
+                            <option value="Yes">Yes — Mengandung kata kasar / dewasa</option>
+                        </select>
+                    </div>
+                </div>
 
-                <label>Tanggal Rilis</label>
-                <input type="date" id="release-date">
+                <div id="lyrics-input-wrapper">
+                    <label>Lirik Lagu Lengkap (Opsional — Wajib untuk Apple Music / Instagram Lyrics)</label>
+                    <textarea id="song-lyrics" rows="4" placeholder="Tempelkan lirik lengkap lagu Anda di sini tanpa tanda baca berlebihan..."></textarea>
+                </div>
 
-                <label>Pilih Toko Digital (<span id="selected-count">4</span> dipilih) — <a onclick="toggleAllStores()" style="color: var(--primary); cursor: pointer;">Pilih Semua / Batal</a></label>
-                <div class="store-grid" style="margin-bottom: 18px;">
+                <!-- AI TRANSPARENCY TAGS (STANDAR DSP & YOUAUX) -->
+                <div class="ai-box">
+                    <div class="ai-box-title">Deklarasi AI-Generated (Transparansi DSP Global)</div>
+                    <label class="ai-check-row">
+                        <input type="checkbox" id="ai-cover">
+                        <span>Cover art dibuat menggunakan AI (This cover art was generated using AI)</span>
+                    </label>
+                    <label class="ai-check-row">
+                        <input type="checkbox" id="ai-audio">
+                        <span>Musik / vokal / aransemen dibuat sepenuhnya oleh AI (AI-Generated Audio / Vocals)</span>
+                    </label>
+                </div>
+
+                <label>Pilih Toko Digital (<span id="selected-count">38</span> dipilih) — <a onclick="toggleAllStores()" style="color: var(--primary); cursor: pointer;">Pilih Semua / Batal</a></label>
+                <div class="store-grid-scroll">
                     <label class="store-item"><input type="checkbox" class="store-cb" value="Spotify" checked onchange="hitungPilihan()"> Spotify</label>
-                    <label class="store-item"><input type="checkbox" class="store-cb" value="Apple Music" checked onchange="hitungPilihan()"> Apple Music</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Apple Music" checked onchange="hitungPilihan()"> Apple Music &amp; iTunes</label>
                     <label class="store-item"><input type="checkbox" class="store-cb" value="TikTok" checked onchange="hitungPilihan()"> TikTok &amp; CapCut</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="DouYin (TikTok China)" checked onchange="hitungPilihan()"> DouYin (TikTok China)</label>
                     <label class="store-item"><input type="checkbox" class="store-cb" value="YouTube Music" checked onchange="hitungPilihan()"> YouTube Music &amp; Content ID</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Instagram & Facebook" checked onchange="hitungPilihan()"> Instagram &amp; Facebook (Meta)</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Amazon Music" checked onchange="hitungPilihan()"> Amazon Music</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Deezer" checked onchange="hitungPilihan()"> Deezer</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Tidal" checked onchange="hitungPilihan()"> Tidal</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="JOOX" checked onchange="hitungPilihan()"> JOOX</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Resso / Soda Music" checked onchange="hitungPilihan()"> Resso / Soda Music</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="SoundCloud" checked onchange="hitungPilihan()"> SoundCloud</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Pandora" checked onchange="hitungPilihan()"> Pandora</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="iHeartRadio" checked onchange="hitungPilihan()"> iHeartRadio</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Shazam" checked onchange="hitungPilihan()"> Shazam</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Snapchat" checked onchange="hitungPilihan()"> Snapchat</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Anghami" checked onchange="hitungPilihan()"> Anghami</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="AWA" checked onchange="hitungPilihan()"> AWA</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Boomplay" checked onchange="hitungPilihan()"> Boomplay</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Claro musica" checked onchange="hitungPilihan()"> Claro música</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Audiomack" checked onchange="hitungPilihan()"> Audiomack</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="JioSaavn" checked onchange="hitungPilihan()"> JioSaavn</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Gaana" checked onchange="hitungPilihan()"> Gaana</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Wynk Music" checked onchange="hitungPilihan()"> Wynk Music</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="KKBOX" checked onchange="hitungPilihan()"> KKBOX</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="LINE Music" checked onchange="hitungPilihan()"> LINE Music</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Melon" checked onchange="hitungPilihan()"> Melon</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="FLO" checked onchange="hitungPilihan()"> FLO</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Bugs!" checked onchange="hitungPilihan()"> Bugs!</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Genie Music" checked onchange="hitungPilihan()"> Genie Music</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="VIBE (Naver)" checked onchange="hitungPilihan()"> VIBE (Naver)</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="NetEase Cloud Music" checked onchange="hitungPilihan()"> NetEase Cloud Music</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Tencent Music (QQ / Kugou)" checked onchange="hitungPilihan()"> Tencent Music (QQ / Kugou)</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Qobuz" checked onchange="hitungPilihan()"> Qobuz</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Napster" checked onchange="hitungPilihan()"> Napster</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="7digital" checked onchange="hitungPilihan()"> 7digital</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Audible Magic Fingerprinting" checked onchange="hitungPilihan()"> Audible Magic Fingerprinting</label>
+                    <label class="store-item"><input type="checkbox" class="store-cb" value="Audible Magic Licensing" checked onchange="hitungPilihan()"> Audible Magic Licensing</label>
                 </div>
 
                 <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; margin-bottom: 10px;">
@@ -749,7 +963,17 @@
         });
         faqItem.classList.toggle('active');
     }
+
+    function toggleLyricsBox() {
+        const lang = document.getElementById('lyrics-language').value;
+        const box = document.getElementById('lyrics-input-wrapper');
+        if (lang === 'Instrumental') {
+            box.classList.add('hidden');
+        } else {
+            box.classList.remove('hidden');
+        }
+    }
 </script>
-<script src="script.js?v=2"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>
