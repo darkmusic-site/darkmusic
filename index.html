@@ -872,12 +872,17 @@
         <section id="withdraw" class="dashboard dash-card hidden">
             <h3 style="margin-bottom: 8px;">Penarikan Royalti (PayPal)</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Saldo tersedia untuk ditarik: <strong style="color: #2ecc71;">$<span id="user-balance-wd">0.00</span></strong></p>
+            
             <label>Nama Pemilik Akun PayPal</label>
             <input type="text" id="wd-paypal-name" placeholder="Nama lengkap sesuai akun PayPal">
+            
             <label>Alamat Email PayPal</label>
-            <input type="email" id="wd-paypal-email" placeholder="email@paypal.com">
+            <input type="email" id="wd-paypal-email" placeholder="contoh: nama@gmail.com" oninput="cekFormatPaypalRealtime()">
+            <p id="wd-email-error" class="hidden" style="color: #ff4d4d; font-size: 12px; margin-top: -8px; margin-bottom: 14px;">⚠️ Format email tidak valid. Wajib menggunakan @ dan domain (mis. @gmail.com).</p>
+            
             <button onclick="requestWithdraw()" class="btn-soundon">Ajukan Penarikan</button>
         </section>
+
 
         <!-- SECTION 5: ADMIN PANEL -->
         <section id="admin-panel" class="dashboard hidden">
