@@ -1,265 +1,598 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXFQE2LLMY"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXFQE2LLMY');
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Services - Vantone Musik</title>
+    <title>Our Services | VanTone Musik</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
     <style>
-        /* --- KONSISTENSI PALET WARNA (SOUNDON STYLE) & BASE STYLE --- */
-        :root {
-            --bg-main: #000000;       /* Latar belakang utama (Hitam Pekat) */
-            --bg-card: #121212;       /* Latar belakang kartu (Hitam Obsidian/Gelap) */
-            --accent: #ff003b;        /* Warna aksen utama (Merah Vibrant / SoundOn Red) */
-            --accent-hover: #cc002f;  /* Warna aksen saat hover (Merah Gelap) */
-            --text-light: #ffffff;    /* Teks judul & elemen kontras (Putih) */
-            --text-muted: #e0e0e0;    /* Teks deskripsi (Putih Keabuan agar nyaman dibaca) */
-            --border-color: #262626;  /* Garis batas tipis untuk estetika premium */
+        /* --- PALET WARNA & CORE STYLE BAWAAN VANTONE --- */
+        :root { 
+            --primary: #ff0050; 
+            --dark: #000000; 
+            --gray: #0d0d0d; 
+            --card-bg: #121212;
+            --border-color: #222222;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body { 
+            background-color: var(--dark); 
+            color: var(--text-main); 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            padding-top: 70px; 
+            overflow-x: hidden;
+            line-height: 1.7;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-muted);
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.6;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px;
-            width: 100%;
-        }
-
-        /* --- HEADER HALAMAN --- */
-        .header-area {
-            text-align: center;
-            margin-bottom: 50px;
-        }
-
-        .section-title {
-            color: var(--text-light);
-            font-size: 2.5rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 15px;
-        }
-
-        .section-subtitle {
-            color: var(--accent);
-            font-size: 1.1rem;
-            max-width: 600px;
-            margin: 0 auto;
-            font-weight: 500;
-        }
-
-        /* --- GRID & KARTU LAYANAN (SERVICES) --- */
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 30px;
-            margin-bottom: 50px;
-        }
-
-        .service-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 25px;
-            text-align: center;
-            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .service-card:hover {
-            transform: translateY(-8px);
-            border-color: var(--accent);
-            box-shadow: 0 12px 24px rgba(255, 0, 59, 0.2);
-        }
-
-        /* --- MULTI-LAYER IMAGE PROTECTION BLOCK --- */
-        .image-container {
-            position: relative;
-            width: 100%;
-            height: 180px;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 22px;
-            background-color: var(--bg-main);
-            border: 1px solid var(--border-color);
-        }
-
-        .image-container img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            pointer-events: none; /* Lapisan Proteksi 1: Mencegah gambar diseret (Anti-Drag) */
-            user-select: none;
-        }
-
-        /* Lapisan Proteksi 2: Overlay Transparan di atas gambar (Mencegah Klik Kanan Langsung) */
-        .image-container .shield-overlay {
-            position: absolute;
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        
+        /* --- NAVIGATION BAR GLOBAL --- */
+        .main-navbar {
+            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
+            height: 70px;
+            background-color: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 9999;
+        }
+        .nav-container {
             height: 100%;
-            background: transparent;
-            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .nav-logo { display: flex; align-items: center; text-decoration: none; gap: 8px; flex-shrink: 0; }
+        .nav-logo img { height: 32px; width: auto; }
+        .nav-logo span { color: white; font-weight: 800; font-size: 1.25rem; letter-spacing: 1px; }
+        
+        .nav-menu-desktop { display: flex; align-items: center; gap: 24px; }
+        .nav-menu-desktop a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: color 0.2s; }
+        .nav-menu-desktop a:hover { color: var(--primary); }
+
+        .btn-nav-login {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+        }
+        .btn-nav-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(255, 0, 80, 0.4);
         }
 
-        .service-card h3 {
-            color: var(--text-light);
-            font-size: 1.35rem;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
+        .hamburger-toggle { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+        .hamburger-toggle .bar { width: 25px; height: 2px; background-color: white; transition: all 0.3s; }
+        .hamburger-toggle.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .hamburger-toggle.active .bar:nth-child(2) { opacity: 0; }
+        .hamburger-toggle.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
-        .service-card p {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            text-align: justify;
-            text-justify: inter-word;
+        .dropdown-panel {
+            position: absolute;
+            top: 70px;
+            right: -320px;
+            width: 300px;
+            background-color: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 30px 24px;
+            box-shadow: -10px 10px 30px rgba(0,0,0,0.5);
+            transition: right 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            border-bottom-left-radius: 16px;
         }
+        .dropdown-panel.open { right: 0; }
+        .dropdown-divider { border: none; border-top: 1px solid var(--border-color); margin: 5px 0; }
+        .dropdown-link, .dropdown-link-sub { color: var(--text-muted); text-decoration: none; display: block; }
+        .dropdown-link:hover, .dropdown-link-sub:hover { color: var(--primary); }
+        .dropdown-link { font-size: 1.1rem; font-weight: 600; padding: 6px 0; }
+        .dropdown-link-sub { font-size: 0.95rem; padding: 4px 0; }
+        .dropdown-socials p { font-size: 0.85rem; color: #555; font-weight: 600; margin-bottom: 10px; letter-spacing: 0.5px; }
+        .social-icons { display: flex; gap: 16px; }
+        .social-icons a { color: white; text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color 0.2s; }
+        .social-icons a:hover { color: var(--primary); }
+        .mobile-only-links { display: none; }
 
-        /* --- BUTTON STYLE --- */
-        .navigation-area {
+        /* --- HERO SERVICES --- */
+        .services-hero {
+            background: radial-gradient(circle at top right, #24000d 0%, var(--dark) 62%);
+            padding: 80px 0 60px;
+            border-bottom: 1px solid var(--border-color);
             text-align: center;
-            margin-bottom: 25px;
+        }
+        .services-badge {
+            display: inline-block;
+            background: rgba(255, 0, 80, 0.14);
+            color: var(--primary);
+            border: 1px solid rgba(255, 0, 80, 0.35);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .services-hero h1 { font-size: 3rem; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 16px; }
+        .services-hero h1 span { color: var(--primary); }
+        .services-hero p { color: var(--text-muted); max-width: 720px; margin: 0 auto; font-size: 1.05rem; }
+
+        /* --- GRID LAYANAN UTAMA DENGAN ILUSTRASI HTML5 SVG --- */
+        .services-section { padding: 64px 0; }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 28px;
+        }
+        .service-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: 0 14px 30px rgba(255, 0, 80, 0.16);
         }
 
-        .btn-back {
-            display: inline-flex;
+        /* KARTU VISUAL HTML5 / SVG PROFESIONAL */
+        .svg-visual-box {
+            width: 100%;
+            height: 190px;
+            border-radius: 16px;
+            background: radial-gradient(circle at center, #1d0811 0%, #090909 100%);
+            border: 1px solid #262626;
+            margin-bottom: 22px;
+            display: flex;
             align-items: center;
             justify-content: center;
-            background-color: transparent;
-            color: var(--text-light);
-            border: 2px solid var(--text-light);
-            padding: 12px 30px;
-            border-radius: 30px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1rem;
-            transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+            position: relative;
+            overflow: hidden;
         }
-
-        .btn-back:hover {
-            background-color: var(--accent);
-            border-color: var(--accent);
-            color: var(--text-light);
-            transform: scale(1.05);
-            box-shadow: 0 0 15px rgba(255, 0, 59, 0.4);
-        }
-
-        /* --- FOOTER PERUSAHAAN --- */
-        .site-footer {
-            margin-top: auto;
-            padding-top: 40px;
-            border-top: 1px solid var(--border-color);
-            text-align: center;
+        .svg-visual-box svg {
             width: 100%;
+            height: 100%;
+            display: block;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 1; }
+        }
+        .svg-pulse { animation: pulseGlow 3s ease-in-out infinite; }
+
+        .service-card h3 {
+            color: #ffffff;
+            font-size: 1.32rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .service-card p {
+            color: #bdbdc2;
+            font-size: 0.94rem;
+            text-align: justify;
+            margin-bottom: 18px;
+            flex: 1;
+        }
+        .service-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid #222;
+        }
+        .service-tags span {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid #2b2b2b;
+            color: #d4d4d8;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 50px;
         }
 
-        .footer-copyright {
-            font-size: 0.85rem;
-            color: #888888;
-            letter-spacing: 0.5px;
+        /* --- WORKFLOW & EKOSISTEM TAMBAHAN --- */
+        .workflow-banner {
+            background: linear-gradient(135deg, #121212 0%, #19060d 100%);
+            border: 1px solid #2a1820;
+            border-radius: 24px;
+            padding: 44px 36px;
+            margin-top: 24px;
+        }
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-top: 28px;
+        }
+        .step-item {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid #262626;
+            border-radius: 16px;
+            padding: 22px;
+        }
+        .step-badge {
+            display: inline-block;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 0.8rem;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+        .step-item h4 { font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; color: #fff; }
+        .step-item p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+        .btn-soundon { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 15px 40px; 
+            border-radius: 50px; 
+            font-weight: 800; 
+            cursor: pointer; 
+            font-size: 15px; 
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s; 
+        }
+        .btn-soundon:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 0, 80, 0.4);
         }
 
-        /* Responsif untuk layar HP */
-        @media (max-width: 768px) {
-            .section-title {
-                font-size: 2rem;
-            }
-            .services-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
+        /* --- FOOTER MAIN AREA --- */
+        .footer-main { background: #000000; color: white; padding: 80px 0 30px; border-top: 1px solid var(--border-color); }
+        .footer-link { color: var(--text-muted); text-decoration: none; display: block; margin-bottom: 12px; font-size: 0.9rem; transition: color 0.2s; }
+        .footer-link:hover { color: var(--primary); }
+
+        @media (max-width: 992px) {
+            .nav-menu-desktop { display: none; }
+            .mobile-only-links { display: block; }
+            .dropdown-panel { width: 100%; right: -100%; border-left: none; }
+            .dropdown-panel.open { right: 0; }
+        }
+        @media (max-width: 600px) {
+            .services-hero h1 { font-size: 2.1rem; }
+            .workflow-banner { padding: 28px 20px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <!-- HEADER -->
-        <header class="header-area">
-            <h1 class="section-title">Our Premium Services</h1>
-            <p class="section-subtitle">Infrastruktur distribusi musik mutakhir yang dirancang khusus untuk memperluas jangkauan aset industri Anda.</p>
-        </header>
+<!-- NAVIGATION HEADER GLOBAL -->
+<header class="main-navbar">
+    <div class="container nav-container">
+        <a href="index.html" class="nav-logo">
+            <img src="images/vantonelogo.png" alt="Vantone Musik Logo" onerror="this.src='vantonelogo.png';">
+            <span>VANTONE</span>
+        </a>
 
-        <!-- GRID LAYANAN -->
-        <main class="services-grid">
-            
-            <!-- Layanan 1: Global Streaming -->
-            <div class="service-card">
-                <div class="image-container protected-zone">
-                    <img src="https://i.imgur.com/i5YlD03.gif" alt="Global Streaming Distribution" draggable="false">
-                    <div class="shield-overlay"></div>
-                </div>
-                <h3>Global Streaming</h3>
-                <p>Jembatan global untuk karya Anda. Kami menyalurkan katalog musik Anda langsung ke lebih dari 20 platform streaming digital terkemuka di seluruh penjuru dunia dengan stabilitas tinggi.</p>
-            </div>
-
-            <!-- Layanan 2: Advanced Analytics -->
-            <div class="service-card">
-                <div class="image-container protected-zone">
-                    <img src="https://i.imgur.com/P0jfn2l.gif" alt="Advanced Analytics Dashboard" draggable="false">
-                    <div class="shield-overlay"></div>
-                </div>
-                <h3>Advanced Analytics</h3>
-                <p>Kendali penuh atas data Anda. Pantau perkembangan grafik pendengar, performa peluncuran lagu, dan metrik demografis audiens secara terperinci melalui dasbor analisis real-time kami.</p>
-            </div>
-
-            <!-- Layanan 3: Royalty Transparency -->
-            <div class="service-card">
-                <div class="image-container protected-zone">
-                    <img src="https://vantone.store/images/vantone-financial-infographic.jpeg" alt="Royalty Financial Splits" draggable="false">
-                    <div class="shield-overlay"></div>
-                </div>
-                <h3>Royalty Transparency</h3>
-                <p>Akuntabilitas tanpa celah. Kami menyajikan pembukuan finansial yang jujur dan transparan, mempermudah Anda melacak setiap arus pendapatan royalti yang masuk tanpa potongan tersembunyi.</p>
-            </div>
-
-            <!-- Layanan 4: Copyright Protection -->
-            <div class="service-card">
-                <div class="image-container protected-zone">
-                    <img src="https://i.imgur.com/Ufl4Bjc.gif" alt="Digital Copyright Protection" draggable="false">
-                    <div class="shield-overlay"></div>
-                </div>
-                <h3>Copyright Protection</h3>
-                <p>Benteng perlindungan karya cipta. Kami mengamankan sidik jari digital aset musik Anda dari potensi klaim palsu, pembajakan, dan eksploitasi pihak ketiga yang tidak bertanggung jawab.</p>
-            </div>
-
-        </main>
-
-        <!-- FOOTER RESMI DENGAN NAVIGASI -->
-        <footer class="site-footer">
-            <div class="navigation-area">
-                <a href="index.html" class="btn-back">
-                    &larr; Back to Home
-                </a>
-            </div>
-            <p class="footer-copyright">
-                &copy; 2026 Vantone Musik. All Rights Reserved. Protecting and Distributing Independent Sound.
-            </p>
-        </footer>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <nav class="nav-menu-desktop">
+                <a href="index.html">Home</a>
+                <a href="what-is-vantone.html">What is VanTone</a>
+                <a href="about.html">About</a>
+                <a href="outservice.html" style="color: var(--primary);">Our Services</a>
+                <a href="faq-vantone.html">FAQ</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="sell.html">Sell Your Music</a>
+            </nav>
+            <a href="index.html" class="btn-nav-login">Dashboard</a>
+            <button class="hamburger-toggle" id="hamburgerBtn" aria-label="Toggle Menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
     </div>
 
-    <!-- Lapisan Proteksi 3: JavaScript Blokir Klik Kanan Spesifik Area Gambar -->
-    <script>
-        document.querySelectorAll('.protected-zone').forEach(zone => {
-            zone.addEventListener('contextmenu', function(e) {
-                e.preventDefault();
+    <!-- DROPDOWN SLIDE PANEL -->
+    <div class="dropdown-panel" id="dropdownPanel">
+        <div class="dropdown-section mobile-only-links">
+            <a href="index.html" class="btn-nav-login" style="width: 100%; text-align: center; margin-bottom: 14px; padding: 12px;">Masuk Dashboard</a>
+            <a href="index.html" class="dropdown-link">Home</a>
+            <a href="what-is-vantone.html" class="dropdown-link">What is VanTone</a>
+            <a href="about.html" class="dropdown-link">About</a>
+            <a href="outservice.html" class="dropdown-link" style="color: var(--primary);">Our Services</a>
+            <a href="faq-vantone.html" class="dropdown-link">FAQ</a>
+            <a href="pricing.html" class="dropdown-link">Pricing</a>
+            <hr class="dropdown-divider">
+        </div>
+        
+        <div class="dropdown-extra-links">
+            <a href="contact.html" class="dropdown-link-sub">Contact Us</a>
+            <a href="terms-of-service.html" class="dropdown-link-sub">Terms of Service</a>
+            <a href="privacy-policy.html" class="dropdown-link-sub">Privacy Policy</a>
+            <a href="Anti-Fraud-Policy.html" class="dropdown-link-sub">Anti-Fraud Policy</a>
+        </div>
+        
+        <div class="dropdown-socials">
+            <p>FOLLOW OUR SOUND</p>
+            <div class="social-icons">
+                <a href="https://www.tiktok.com/@vantone_label" target="_blank">TikTok</a>
+                <a href="https://www.instagram.com/vantone.store" target="_blank">Instagram</a>
+                <a href="https://youtube.com/@vantone_store" target="_blank">YouTube</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="services-hero">
+    <div class="container">
+        <span class="services-badge">Infrastruktur Distribusi White-Label</span>
+        <h1>Our Premium <span>Services</span></h1>
+        <p>Ekosistem distribusi musik terpadu yang dirancang khusus untuk musisi independen, produser, dan label rekaman dalam mengekspor karya ke pasar global dengan transparansi royalti penuh.</p>
+    </div>
+</section>
+
+<!-- GRID LAYANAN UTAMA -->
+<main class="container services-section">
+    <div class="services-grid">
+
+        <!-- LAYANAN 1: GLOBAL STREAMING (HTML5 SVG VECTOR) -->
+        <article class="service-card">
+            <div class="svg-visual-box">
+                <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Global Streaming Network">
+                    <defs>
+                        <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ff0050" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#ff0050" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="180" cy="95" r="82" fill="url(#glow1)"/>
+                    <!-- Orbit Rings -->
+                    <ellipse cx="180" cy="95" rx="125" ry="44" stroke="#2c2c2c" stroke-width="1.2" stroke-dasharray="4 4"/>
+                    <ellipse cx="180" cy="95" rx="88" ry="68" stroke="#3a1623" stroke-width="1.4"/>
+                    <!-- Globe Wireframe -->
+                    <circle cx="180" cy="95" r="46" fill="#141414" stroke="#ff0050" stroke-width="2"/>
+                    <ellipse cx="180" cy="95" rx="22" ry="46" stroke="#ff0050" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <line x1="134" y1="95" x2="226" y2="95" stroke="#ff0050" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <line x1="142" y1="74" x2="218" y2="74" stroke="#ff0050" stroke-opacity="0.3" stroke-width="1"/>
+                    <line x1="142" y1="116" x2="218" y2="116" stroke="#ff0050" stroke-opacity="0.3" stroke-width="1"/>
+                    <!-- Center Equalizer Icon -->
+                    <rect x="169" y="86" width="4" height="18" rx="2" fill="#ffffff"/>
+                    <rect x="178" y="79" width="4" height="32" rx="2" fill="#ff0050"/>
+                    <rect x="187" y="84" width="4" height="22" rx="2" fill="#ffffff"/>
+                    <!-- DSP Nodes -->
+                    <circle cx="72" cy="70" r="14" fill="#181818" stroke="#ff0050" stroke-width="1.8" class="svg-pulse"/>
+                    <circle cx="72" cy="70" r="4" fill="#ff0050"/>
+                    <circle cx="288" cy="66" r="14" fill="#181818" stroke="#ff0050" stroke-width="1.8" class="svg-pulse"/>
+                    <circle cx="288" cy="66" r="4" fill="#ff0050"/>
+                    <circle cx="88" cy="134" r="12" fill="#181818" stroke="#444" stroke-width="1.5"/>
+                    <circle cx="88" cy="134" r="3.5" fill="#fff"/>
+                    <circle cx="274" cy="132" r="12" fill="#181818" stroke="#444" stroke-width="1.5"/>
+                    <circle cx="274" cy="132" r="3.5" fill="#fff"/>
+                    <text x="180" y="174" fill="#888888" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">150+ GLOBAL DSP NETWORK</text>
+                </svg>
+            </div>
+            <h3>Global Streaming Distribution</h3>
+            <p>Salurkan karya musik Anda secara serentak ke lebih dari 150 toko musik digital dan platform media sosial terkemuka dunia—termasuk Spotify, Apple Music, TikTok, DouYin, YouTube Music, Instagram, Amazon Music, dan Deezer—dengan pengkodean metadata standar industri.</p>
+            <div class="service-tags">
+                <span>150+ DSPs</span>
+                <span>TikTok &amp; Meta</span>
+                <span>Fast Turnaround</span>
+            </div>
+        </article>
+
+        <!-- LAYANAN 2: ADVANCED ANALYTICS (HTML5 SVG VECTOR) -->
+        <article class="service-card">
+            <div class="svg-visual-box">
+                <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Advanced Analytics Chart">
+                    <defs>
+                        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#ff0050" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#ff0050" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Dashboard Frame -->
+                    <rect x="44" y="24" width="272" height="132" rx="14" fill="#141414" stroke="#2c2c2c" stroke-width="1.5"/>
+                    <!-- Grid Lines -->
+                    <line x1="64" y1="56" x2="296" y2="56" stroke="#222222" stroke-width="1"/>
+                    <line x1="64" y1="88" x2="296" y2="88" stroke="#222222" stroke-width="1"/>
+                    <line x1="64" y1="120" x2="296" y2="120" stroke="#222222" stroke-width="1"/>
+                    <!-- Bar Columns -->
+                    <rect x="76" y="102" width="14" height="34" rx="4" fill="#292929"/>
+                    <rect x="114" y="88" width="14" height="48" rx="4" fill="#333333"/>
+                    <rect x="152" y="94" width="14" height="42" rx="4" fill="#292929"/>
+                    <rect x="190" y="70" width="14" height="66" rx="4" fill="#4a1527"/>
+                    <rect x="228" y="58" width="14" height="78" rx="4" fill="#7a1637"/>
+                    <rect x="266" y="42" width="14" height="94" rx="4" fill="#ff0050"/>
+                    <!-- Trend Line & Area -->
+                    <path d="M83 98 L121 82 L159 88 L197 64 L235 52 L273 36 L273 136 L83 136 Z" fill="url(#areaGrad)"/>
+                    <path d="M83 98 L121 82 L159 88 L197 64 L235 52 L273 36" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="273" cy="36" r="5" fill="#ff0050" stroke="#ffffff" stroke-width="2" class="svg-pulse"/>
+                    <text x="180" y="174" fill="#888888" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">STREAMING &amp; AUDIENCE INSIGHTS</text>
+                </svg>
+            </div>
+            <h3>Advanced Streaming Analytics</h3>
+            <p>Pantau performa katalog lagu Anda secara terukur melalui grafik tren pemutaran (<em>streams</em>), identifikasi trek terpopuler, serta rincian platform penyumbang pendengar terbanyak langsung dari dashboard artis Anda.</p>
+            <div class="service-tags">
+                <span>Grafik Interaktif</span>
+                <span>Performa Per Lagu</span>
+                <span>Data DSP Resmi</span>
+            </div>
+        </article>
+
+        <!-- LAYANAN 3: ROYALTY TRANSPARENCY (HTML5 SVG VECTOR) -->
+        <article class="service-card">
+            <div class="svg-visual-box">
+                <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Royalty Transparency 80 20 Split">
+                    <!-- Ring Chart 80/20 -->
+                    <circle cx="122" cy="92" r="46" stroke="#262626" stroke-width="12"/>
+                    <circle cx="122" cy="92" r="46" stroke="#ff0050" stroke-width="12" stroke-dasharray="231 289" stroke-linecap="round" transform="rotate(-90 122 92)"/>
+                    <text x="122" y="89" fill="#ffffff" font-size="17" font-weight="800" text-anchor="middle">80%</text>
+                    <text x="122" y="104" fill="#a0a0a0" font-size="8.5" font-weight="700" text-anchor="middle">ARTIS</text>
+                    <!-- Financial Card Right -->
+                    <rect x="190" y="42" width="124" height="100" rx="14" fill="#161616" stroke="#2e2e2e" stroke-width="1.5"/>
+                    <text x="206" y="66" fill="#888888" font-size="9" font-weight="700">ROYALTI BERSIH</text>
+                    <text x="206" y="92" fill="#2ecc71" font-size="20" font-weight="800">$80 / $100</text>
+                    <rect x="206" y="106" width="92" height="22" rx="6" fill="rgba(255,0,80,0.16)" stroke="#ff0050" stroke-width="1"/>
+                    <text x="252" y="120" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">PAYPAL PAYOUT</text>
+                    <text x="180" y="174" fill="#888888" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">80/20 TRANSPARENT ROYALTY SPLIT</text>
+                </svg>
+            </div>
+            <h3>Royalty Transparency &amp; Payout</h3>
+            <p>Nikmati pembagian royalti yang adil dan terbuka sebesar <strong>80% untuk Artis</strong> dan <strong>20% biaya operasional platform</strong> tanpa potongan tersembunyi. Seluruh riwayat pendapatan tercatat rapi dan dapat dicairkan langsung ke akun PayPal Anda.</p>
+            <div class="service-tags">
+                <span>80% Royalti Artis</span>
+                <span>Tanpa Biaya Tersembunyi</span>
+                <span>Tarik ke PayPal</span>
+            </div>
+        </article>
+
+        <!-- LAYANAN 4: COPYRIGHT PROTECTION (HTML5 SVG VECTOR) -->
+        <article class="service-card">
+            <div class="svg-visual-box">
+                <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Copyright Protection Shield">
+                    <defs>
+                        <linearGradient id="shieldGrad" x1="180" y1="30" x2="180" y2="152" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#ff0050" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#141414" stop-opacity="0.95"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Audio Waveform Background -->
+                    <line x1="60" y1="92" x2="115" y2="92" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="76" y1="78" x2="76" y2="106" stroke="#ff0050" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="90" y1="68" x2="90" y2="116" stroke="#ff0050" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="104" y1="82" x2="104" y2="102" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
+
+                    <line x1="245" y1="92" x2="300" y2="92" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="256" y1="82" x2="256" y2="102" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="270" y1="68" x2="270" y2="116" stroke="#ff0050" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="284" y1="78" x2="284" y2="106" stroke="#ff0050" stroke-width="2.5" stroke-linecap="round"/>
+
+                    <!-- Shield Emblem -->
+                    <path d="M180 30 L232 50 V90 C232 122 209 144 180 154 C151 144 128 122 128 90 V50 L180 30 Z" fill="url(#shieldGrad)" stroke="#ff0050" stroke-width="2.2"/>
+                    <path d="M163 92 L175 104 L199 78" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text x="180" y="174" fill="#888888" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">100% MASTER RIGHTS &amp; CONTENT ID</text>
+                </svg>
+            </div>
+            <h3>Copyright &amp; Master Protection</h3>
+            <p>Anda tetap memegang <strong>100% hak kepemilikan master</strong> atas lagu Anda. Kami juga menyediakan dukungan sidik jari digital (<em>YouTube Content ID &amp; Audible Magic Fingerprinting</em>) serta penguncian nama profil artis guna melindungi katalog Anda dari pembajakan dan klaim palsu.</p>
+            <div class="service-tags">
+                <span>100% Master Rights</span>
+                <span>Content ID Ready</span>
+                <span>Artist Profile Lock</span>
+            </div>
+        </article>
+
+    </div>
+
+    <!-- ALUR KERJA DISTRIBUSI PROFESIONAL -->
+    <section class="workflow-banner">
+        <div style="text-align: center; max-width: 680px; margin: 0 auto;">
+            <span class="services-badge" style="margin-bottom: 10px;">Alur Distribusi Terintegrasi</span>
+            <h2 style="font-size: 1.9rem; font-weight: 800; margin-bottom: 10px;">Dari Studio Anda ke Telinga Pendengar Dunia</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Proses pengajuan rilisan yang ringkas, terstandarisasi, dan diawasi langsung oleh tim kurator kualitas VanTone Musik.</p>
+        </div>
+
+        <div class="workflow-grid">
+            <div class="step-item">
+                <span class="step-badge">LANGKAH 01</span>
+                <h4>Unggah Master &amp; Artwork</h4>
+                <p>Siapkan file audio berkualitas tinggi (WAV/FLAC/MP3) dan gambar sampul 3000x3000px, lalu lengkapi metadata penulis, produser, dan lirik lagu.</p>
+            </div>
+            <div class="step-item">
+                <span class="step-badge">LANGKAH 02</span>
+                <h4>Kurasi &amp; Validasi Kualitas</h4>
+                <p>Tim kurator kami memeriksa kelengkapan hak cipta, standar audio, dan kesesuaian pedoman DSP dalam 1–3 hari kerja agar rilis Anda bebas penolakan.</p>
+            </div>
+            <div class="step-item">
+                <span class="step-badge">LANGKAH 03</span>
+                <h4>Tayang Global di 150+ DSP</h4>
+                <p>Lagu Anda resmi mengudara di Spotify, Apple Music, TikTok, YouTube Music, dan puluhan platform internasional sesuai jadwal tanggal rilis Anda.</p>
+            </div>
+            <div class="step-item">
+                <span class="step-badge">LANGKAH 04</span>
+                <h4>Pantau &amp; Cairkan Royalti</h4>
+                <p>Pantau grafik pemutaran bulanan dan tarik 80% bagian royalti bersih Anda langsung ke akun PayPal kapan saja setelah saldo terakumulasi.</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 34px;">
+            <a href="index.html" class="btn-soundon">Mulai Rilis Lagu Sekarang</a>
+        </div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer-main">
+    <div class="container">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 5px;">
+            <div>
+                <h3 style="margin-bottom: 15px; font-weight: 800;">VANTONE MUSIK</h3>
+                <p style="color:var(--text-muted); font-size:12px; line-height: 1.6;">Solusi terpercaya untuk kemitraan white-label penyiaran lagu digital independen ke 150+ global streaming platforms.</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px; font-weight: 800;">Navigasi Menu</h4>
+                <a href="index.html" class="footer-link">Home</a>
+                <a href="what-is-vantone.html" class="footer-link">What is VanTone</a>
+                <a href="about.html" class="footer-link">About Us</a>
+                <a href="outservice.html" class="footer-link" style="color: var(--primary);">Our Services</a>
+                <a href="pricing.html" class="footer-link">Pricing Plans</a>
+                <a href="sell.html" class="footer-link">Sell Your Music</a>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px; font-weight: 800;">Kebijakan Hukum</h4>
+                <a href="privacy-policy.html" class="footer-link">Privacy Policy</a>
+                <a href="terms-of-service.html" class="footer-link">Terms &amp; Service</a>
+                <a href="Anti-Fraud-Policy.html" class="footer-link">Anti-Fraud Policy</a>
+                <a href="contact.html" class="footer-link">Contact Support</a>
+            </div>
+        </div>
+        <hr style="border-color:var(--border-color); margin: 30px 0 20px;">
+        <p style="text-align:center; color:#555; font-size:12px;">&copy; 2026 VanTone Musik. All rights reserved. White-Label Distribution Network.</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const dropdownPanel = document.getElementById('dropdownPanel');
+        if (hamburgerBtn && dropdownPanel) {
+            hamburgerBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hamburgerBtn.classList.toggle('active');
+                dropdownPanel.classList.toggle('open');
             });
-        });
-    </script>
+            document.addEventListener('click', (e) => {
+                if (!dropdownPanel.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+                    hamburgerBtn.classList.remove('active');
+                    dropdownPanel.classList.remove('open');
+                }
+            });
+        }
+    });
+</script>
 </body>
 </html>
