@@ -277,6 +277,10 @@
             transform: translateY(-2px);
             box-shadow: 0 8px 24px rgba(255, 0, 80, 0.4);
         }
+        .btn-soundon:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
         
         /* GRID KARTU KONTEN */
         .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin: 60px 0; }
@@ -334,6 +338,7 @@
         }
         .dash-card input[type="text"],
         .dash-card input[type="email"],
+        .dash-card input[type="tel"],
         .dash-card input[type="number"],
         .dash-card input[type="date"],
         .dash-card input[type="file"],
@@ -518,6 +523,27 @@
             font-weight: 600;
         }
         .profile-legal-links a:hover { text-decoration: underline; }
+
+        .avatar-upload-box {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: #161616;
+            border: 1px solid #2c2c2c;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .avatar-upload-preview {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            background: #0d0d0d;
+            flex-shrink: 0;
+        }
 
         /* --- FOOTER MAIN AREA --- */
         .footer-main { background: #000000; color: white; padding: 80px 0 30px; border-top: 1px solid var(--border-color); }
@@ -1055,7 +1081,7 @@
             <button onclick="requestWithdraw()" class="btn-soundon">Ajukan Penarikan</button>
         </section>
 
-        <!-- SECTION 5: HALAMAN PROFIL ARTIS (SOUNDON STYLE) -->
+        <!-- SECTION 5: HALAMAN PROFIL ARTIS (SOUNDON STYLE + UPLOAD LOGO 500x500 COMPRESSED) -->
         <section id="artist-profile" class="dashboard dash-card hidden">
             <!-- Header Avatar + Nama + Tombol Edit -->
             <div class="artist-profile-header">
@@ -1133,9 +1159,21 @@
                 </div>
             </div>
 
-            <!-- MODE EDIT PROFIL ARTIS -->
+            <!-- MODE EDIT PROFIL ARTIS (LENGKAP + AUTO COMPRESS LOGO 500x500 KE CLOUDINARY) -->
             <div id="artist-profile-edit" class="hidden">
                 <h3 class="profile-section-title">Edit Informasi Artis &amp; Legal</h3>
+
+                <!-- Upload Foto Profil / Logo Artis 500x500 -->
+                <div class="avatar-upload-box">
+                    <img id="edit-avatar-preview" src="https://via.placeholder.com/110" alt="Preview Logo 500x500" class="avatar-upload-preview">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="color: #fff; font-weight: 700; margin-bottom: 4px;">Foto Profil / Logo Artis (Otomatis 500x500px &amp; Kompres)</label>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">Pilih gambar JPG/PNG. Sistem otomatis menyesuaikan ke ukuran 500x500px dan mengompresnya secara optimal.</p>
+                        <input type="file" id="edit-avatar-file" accept="image/jpeg,image/png,image/webp" onchange="previewAndCompressAvatar(event)" style="margin-bottom: 4px;">
+                        <p id="avatar-compress-info" class="hidden" style="font-size: 11px; color: #2ecc71; font-weight: 600;"></p>
+                    </div>
+                </div>
+
                 <div class="form-grid-2">
                     <div>
                         <label>Nama Artis</label>
@@ -1143,7 +1181,7 @@
                     </div>
                     <div>
                         <label>Nomor Telepon</label>
-                        <input type="text" id="edit-artist-phone" placeholder="Contoh: +6281234567890">
+                        <input type="tel" id="edit-artist-phone" placeholder="Contoh: +6281234567890">
                     </div>
                     <div>
                         <label>Tanggal Lahir</label>
@@ -1170,13 +1208,16 @@
                         </select>
                     </div>
                     <div>
-                        <label>Nomor Kartu Identitas</label>
+                        <label>Nomor Kartu Identitas (NIK / Paspor)</label>
                         <input type="text" id="edit-id-number" placeholder="Masukkan 16 digit NIK / Nomor Identitas">
                     </div>
                 </div>
-                <div style="display: flex; gap: 12px; margin-top: 10px;">
-                    <button onclick="saveArtistProfile()" class="btn-soundon" style="padding: 12px 28px; font-size: 14px;">Simpan Perubahan</button>
-                    <button onclick="toggleEditArtistProfile(false)" style="background: #222; color: #fff; border: none; padding: 12px 24px; border-radius: 50px; font-weight: 700; cursor: pointer;">Batal</button>
+
+                <p id="profile-save-status" class="hidden" style="font-size: 12px; color: var(--primary); font-weight: 700; margin-bottom: 12px;"></p>
+
+                <div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap;">
+                    <button id="btn-save-artist-profile" onclick="saveArtistProfile()" class="btn-soundon" style="padding: 12px 28px; font-size: 14px;">Simpan Perubahan</button>
+                    <button type="button" onclick="toggleEditArtistProfile(false)" style="background: #222; color: #fff; border: none; padding: 12px 24px; border-radius: 50px; font-weight: 700; cursor: pointer;">Batal</button>
                 </div>
             </div>
         </section>
@@ -1217,7 +1258,7 @@
             </select>
         </section>
 
-        <!-- SECTION 7: ADMIN PANEL -->
+        <!-- SECTION 7: ADMIN PANEL (DILENGKAPI DATABASE PROFIL & LEGAL SEMUA ARTIS) -->
         <section id="admin-panel" class="dashboard hidden">
             <div class="dash-card">
                 <h3 style="margin-bottom: 16px; color: var(--primary);">Admin Panel — Kontrol Rilis &amp; Saldo</h3>
@@ -1239,6 +1280,11 @@
                     </div>
                 </div>
             </div>
+
+            <!-- DATABASE SEMUA DATA ARTIS & IDENTITAS LEGAL (KHUSUS ADMIN) -->
+            <div id="admin-artist-profiles-list" class="dash-card"></div>
+
+            <!-- DAFTAR RILIS MASUK -->
             <div id="admin-release-list"></div>
         </section>
     </div>
@@ -1312,6 +1358,6 @@
         }
     }
 </script>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
