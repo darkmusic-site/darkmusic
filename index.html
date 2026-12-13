@@ -59,7 +59,7 @@
             left: 0;
             width: 100%;
             height: 70px;
-            background-color: rgba(0, 0, 0, 0.9);
+            background-color: rgba(0, 0, 0, 0.92);
             backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border-color);
             z-index: 9999;
@@ -69,10 +69,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 10px;
         }
-        .nav-logo { display: flex; align-items: center; text-decoration: none; gap: 10px; }
-        .nav-logo img { height: 35px; width: auto; }
-        .nav-logo span { color: white; font-weight: 800; font-size: 1.4rem; letter-spacing: 1px; }
+        .nav-logo { display: flex; align-items: center; text-decoration: none; gap: 8px; flex-shrink: 0; }
+        .nav-logo img { height: 32px; width: auto; }
+        .nav-logo span { color: white; font-weight: 800; font-size: 1.25rem; letter-spacing: 1px; }
         
         .nav-menu-desktop { display: flex; align-items: center; gap: 24px; }
         .nav-menu-desktop a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: color 0.2s; }
@@ -94,24 +95,42 @@
             box-shadow: 0 4px 16px rgba(255, 0, 80, 0.4);
         }
 
-        /* NAV USER SAAT LOGIN */
+        /* NAV USER SAAT LOGIN (SELALU TAMPIL DI HEADER DESKTOP & HP) */
         .nav-user-bar {
             display: flex;
             align-items: center;
+            justify-content: flex-end;
             gap: 16px;
+            flex: 1;
+            min-width: 0;
         }
         .nav-user-links {
             display: flex;
-            gap: 16px;
+            align-items: center;
+            gap: 18px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-user-links::-webkit-scrollbar {
+            display: none;
         }
         .nav-user-links a {
             color: var(--text-muted);
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
+            padding: 6px 2px;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
         }
-        .nav-user-links a:hover { color: var(--primary); }
+        .nav-user-links a:hover,
+        .nav-user-links a.nav-active {
+            color: #ffffff;
+            border-bottom-color: var(--primary);
+        }
         .profile-trigger {
             display: flex;
             align-items: center;
@@ -119,9 +138,10 @@
             position: relative;
             cursor: pointer;
             background: var(--card-bg);
-            padding: 5px 12px 5px 6px;
+            padding: 4px 10px 4px 5px;
             border-radius: 50px;
             border: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
         .profile-trigger img {
             width: 30px;
@@ -130,34 +150,67 @@
             object-fit: cover;
         }
         .profile-trigger span {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
             color: #fff;
+            max-width: 95px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
+
+        /* DROPDOWN PROFIL ALA SOUNDON */
         .dropdown {
             position: absolute;
             right: 0;
             top: 48px;
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            width: 220px;
-            padding: 15px;
-            border-radius: 16px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            width: 245px;
+            padding: 8px 0;
+            border-radius: 14px;
+            box-shadow: 0 14px 40px rgba(0,0,0,0.85);
             display: none;
             z-index: 10000;
         }
         .dropdown.active { display: block; }
-        .dropdown a {
-            display: block;
-            color: var(--text-muted);
+        .dropdown-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #eaeaea;
             text-decoration: none;
-            padding: 8px 0;
+            padding: 11px 18px;
             font-size: 0.9rem;
-            font-weight: 600;
+            font-weight: 500;
             cursor: pointer;
+            transition: background 0.15s, color 0.15s;
         }
-        .dropdown a:hover { color: var(--primary); }
+        .dropdown-menu-item:hover {
+            background: #222222;
+            color: #ffffff;
+        }
+        .dropdown-menu-item svg {
+            width: 18px;
+            height: 18px;
+            color: #a0a0a0;
+            flex-shrink: 0;
+        }
+        .dropdown-menu-item:hover svg {
+            color: var(--primary);
+        }
+        .dropdown-sep {
+            border: none;
+            border-top: 1px solid #262626;
+            margin: 6px 0;
+        }
+        .dropdown-logout-item {
+            color: #ff4d6d;
+            font-weight: 600;
+        }
+        .dropdown-logout-item svg {
+            color: #ff4d6d;
+        }
         
         .hamburger-toggle { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
         .hamburger-toggle .bar { width: 25px; height: 2px; background-color: white; transition: all 0.3s; }
@@ -384,6 +437,88 @@
             color: #111 !important;
         }
 
+        /* --- HALAMAN PROFIL ARTIS (SOUNDON STYLE) --- */
+        .artist-profile-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .artist-avatar-large {
+            width: 104px;
+            height: 104px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #1f1f1f;
+            border: 2px solid #2c2c2c;
+            flex-shrink: 0;
+        }
+        .artist-title-block h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+        .btn-edit-profile {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 7px 22px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-edit-profile:hover { opacity: 0.9; }
+        .profile-section-block {
+            padding-bottom: 24px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .profile-section-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .profile-section-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 18px;
+        }
+        .profile-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px 28px;
+        }
+        .profile-field-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .profile-field-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #ffffff;
+            word-break: break-word;
+        }
+        .profile-legal-links {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+        .profile-legal-links a {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .profile-legal-links a:hover { text-decoration: underline; }
+
         /* --- FOOTER MAIN AREA --- */
         .footer-main { background: #000000; color: white; padding: 80px 0 30px; border-top: 1px solid var(--border-color); }
         .footer-link { color: var(--text-muted); text-decoration: none; display: block; margin-bottom: 12px; font-size: 0.9rem; transition: color 0.2s; }
@@ -393,11 +528,22 @@
         .hidden { display: none !important; }
         
         @media (max-width: 992px) {
-            .nav-menu-desktop, .nav-user-links { display: none; }
+            .nav-menu-desktop { display: none; }
             .mobile-only-links { display: block; }
             .dropdown-panel { width: 100%; right: -100%; border-left: none; }
             .dropdown-panel.open { right: 0; }
             .hero-soundon h1 { font-size: 2.6rem; }
+        }
+        @media (max-width: 600px) {
+            .container { padding: 0 14px; }
+            .nav-logo span { font-size: 1.05rem; }
+            .nav-logo img { height: 26px; }
+            .nav-user-bar { gap: 8px; }
+            .nav-user-links { gap: 12px; }
+            .nav-user-links a { font-size: 0.8rem; }
+            .profile-trigger { padding: 4px; }
+            .profile-trigger span { display: none; }
+            .profile-info-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -430,13 +576,12 @@
             </button>
         </div>
 
-        <!-- NAVIGASI SAAT SUDAH LOGIN (USER / ADMIN) -->
+        <!-- NAVIGASI SAAT SUDAH LOGIN (MENU TERLIHAT DI HEADER BAR + DROPDOWN PROFIL) -->
         <div id="nav-user" class="nav-user-bar hidden">
             <nav class="nav-user-links">
-                <a onclick="showSection('library')">Rilis Baru</a>
-                <a onclick="showSection('my-releases')">Katalog Saya</a>
-                <a onclick="showSection('earnings-history')">Analitik &amp; Royalti</a>
-                <a onclick="showSection('withdraw')">Tarik Dana</a>
+                <a id="nav-btn-rilis" class="nav-active" onclick="showSection('library')">Rilis Saya</a>
+                <a id="nav-btn-analitik" onclick="showSection('earnings-history')">Analitik</a>
+                <a id="nav-btn-penghasilan" onclick="showSection('withdraw')">Penghasilan</a>
                 <a id="admin-link" class="hidden" onclick="showSection('admin-panel')" style="color: var(--primary); font-weight: 800;">Admin Panel</a>
             </nav>
 
@@ -444,13 +589,40 @@
                 <img id="user-photo" src="https://via.placeholder.com/40" alt="User">
                 <span id="user-name-display">User</span>
                 <div id="profile-dropdown" class="dropdown">
-                    <a onclick="showSection('library')">+ Rilis Lagu Baru</a>
-                    <a onclick="showSection('my-releases')">Katalog Saya</a>
-                    <a onclick="showSection('earnings-history')">Analitik &amp; Royalti</a>
-                    <a onclick="showSection('withdraw')">Tarik Dana</a>
-                    <a id="admin-link-mobile" class="hidden" onclick="showSection('admin-panel')" style="color: var(--primary); font-weight: 800;">Admin Panel</a>
-                    <hr class="dropdown-divider">
-                    <button onclick="logout()" class="btn-logout">Keluar</button>
+                    <a class="dropdown-menu-item" onclick="showSection('artist-profile')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+                        <span>Profil Artis</span>
+                    </a>
+                    <a class="dropdown-menu-item" onclick="showSection('account-settings')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span>Pengaturan akun</span>
+                    </a>
+                    <a class="dropdown-menu-item" onclick="showSection('users-permissions')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                        <span>Pengguna dan izin</span>
+                    </a>
+                    <a class="dropdown-menu-item" onclick="showSection('contract-management')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Manajemen Kontrak</span>
+                    </a>
+                    <a id="admin-link-mobile" class="dropdown-menu-item hidden" onclick="showSection('admin-panel')" style="color: var(--primary); font-weight: 800;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span>Admin Panel</span>
+                    </a>
+                    <hr class="dropdown-sep">
+                    <a class="dropdown-menu-item" onclick="showSection('language-settings')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <span>Bahasa</span>
+                    </a>
+                    <a class="dropdown-menu-item" href="privacy-policy.html">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Kebijakan Privasi</span>
+                    </a>
+                    <hr class="dropdown-sep">
+                    <a class="dropdown-menu-item dropdown-logout-item" onclick="logout()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Keluar</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -571,7 +743,7 @@
 <!-- DASHBOARD USER & ADMIN (AKTIF OTOMATIS SETELAH LOGIN) -->
 <main id="dashboard-content" class="hidden">
     <div class="container">
-        <div class="dash-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div id="welcome-banner" class="dash-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
             <div>
                 <h2 style="font-size: 1.4rem;">Halo, <span id="user-name-welcome" style="color: var(--primary);">Artis</span> 👋</h2>
                 <p style="color: var(--text-muted); font-size: 0.9rem;">Kelola distribusi musik, kredit royalti, dan penarikan dana Anda.</p>
@@ -868,7 +1040,7 @@
             </div>
         </section>
 
-        <!-- SECTION 4: TARIK DANA -->
+        <!-- SECTION 4: TARIK DANA / PENGHASILAN -->
         <section id="withdraw" class="dashboard dash-card hidden">
             <h3 style="margin-bottom: 8px;">Penarikan Royalti (PayPal)</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Saldo tersedia untuk ditarik: <strong style="color: #2ecc71;">$<span id="user-balance-wd">0.00</span></strong></p>
@@ -883,8 +1055,169 @@
             <button onclick="requestWithdraw()" class="btn-soundon">Ajukan Penarikan</button>
         </section>
 
+        <!-- SECTION 5: HALAMAN PROFIL ARTIS (SOUNDON STYLE) -->
+        <section id="artist-profile" class="dashboard dash-card hidden">
+            <!-- Header Avatar + Nama + Tombol Edit -->
+            <div class="artist-profile-header">
+                <img id="profile-page-avatar" src="https://via.placeholder.com/110" alt="Avatar Artis" class="artist-avatar-large">
+                <div class="artist-title-block">
+                    <h2 id="profile-page-heading-name">Nama Artis</h2>
+                    <button id="btn-toggle-edit-profile" onclick="toggleEditArtistProfile()" class="btn-edit-profile">Edit</button>
+                </div>
+            </div>
 
-        <!-- SECTION 5: ADMIN PANEL -->
+            <!-- MODE TAMPILAN DATA (READ-ONLY) -->
+            <div id="artist-profile-view">
+                <!-- Informasi Artis -->
+                <div class="profile-section-block">
+                    <h3 class="profile-section-title">Informasi Artis</h3>
+                    <div class="profile-info-grid">
+                        <div>
+                            <div class="profile-field-label">Nama artis</div>
+                            <div class="profile-field-value" id="view-artist-name">-</div>
+                        </div>
+                        <div>
+                            <div class="profile-field-label">Alamat Email</div>
+                            <div class="profile-field-value" id="view-artist-email">-</div>
+                        </div>
+                        <div>
+                            <div class="profile-field-label">Nomor Telepon</div>
+                            <div class="profile-field-value" id="view-artist-phone">Belum diisi</div>
+                        </div>
+                        <div>
+                            <div class="profile-field-label">Wilayah</div>
+                            <div class="profile-field-value" id="view-artist-region">Indonesia</div>
+                        </div>
+                        <div>
+                            <div class="profile-field-label">Tanggal Lahir</div>
+                            <div class="profile-field-value" id="view-artist-dob">Belum diisi</div>
+                        </div>
+                        <div>
+                            <div class="profile-field-label">Akun TikTok</div>
+                            <div class="profile-field-value">
+                                <span id="view-artist-tiktok" style="color: var(--text-muted); margin-right: 8px;">N/A</span>
+                                <a onclick="toggleEditArtistProfile()" style="color: #3b82f6; cursor: pointer; font-size: 0.85rem;">Gabungkan akun TikTok kamu</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-legal-links">
+                        <a href="terms-of-service.html">Ketentuan Layanan</a>
+                        <a href="privacy-policy.html">Kebijakan Privasi</a>
+                    </div>
+                </div>
+
+                <!-- Informasi Legal -->
+                <div class="profile-section-block">
+                    <h3 class="profile-section-title">Informasi Legal</h3>
+                    <div class="profile-info-grid">
+                        <div>
+                            <div class="profile-field-label">Nama Resmi</div>
+                            <div class="profile-field-value" id="view-legal-name">Belum diisi</div>
+                        </div>
+                        <div>
+                            <div class="profile-field-label">Jenis kartu identitas</div>
+                            <div class="profile-field-value" id="view-id-type">KTP</div>
+                        </div>
+                        <div>
+                            <div class="profile-field-label">Nomor kartu identitas</div>
+                            <div class="profile-field-value" id="view-id-number">Belum diisi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verifikasi Identitas Artis yang Diklaim -->
+                <div class="profile-section-block">
+                    <h3 class="profile-section-title">Verifikasi identitas artis yang diklaim</h3>
+                    <p id="view-claim-status" style="color: var(--text-muted); font-size: 0.9rem;">Lengkapi Informasi Artis dan Informasi Legal Anda untuk mengklaim dan memverifikasi profil artis resmi di seluruh platform.</p>
+                </div>
+            </div>
+
+            <!-- MODE EDIT PROFIL ARTIS -->
+            <div id="artist-profile-edit" class="hidden">
+                <h3 class="profile-section-title">Edit Informasi Artis &amp; Legal</h3>
+                <div class="form-grid-2">
+                    <div>
+                        <label>Nama Artis</label>
+                        <input type="text" id="edit-artist-name" placeholder="Nama Panggung Artis">
+                    </div>
+                    <div>
+                        <label>Nomor Telepon</label>
+                        <input type="text" id="edit-artist-phone" placeholder="Contoh: +6281234567890">
+                    </div>
+                    <div>
+                        <label>Tanggal Lahir</label>
+                        <input type="date" id="edit-artist-dob">
+                    </div>
+                    <div>
+                        <label>Wilayah / Negara</label>
+                        <input type="text" id="edit-artist-region" placeholder="Contoh: Indonesia">
+                    </div>
+                    <div>
+                        <label>Username Akun TikTok</label>
+                        <input type="text" id="edit-artist-tiktok" placeholder="Contoh: @vantone_label">
+                    </div>
+                    <div>
+                        <label>Nama Resmi (Sesuai KTP / Paspor)</label>
+                        <input type="text" id="edit-legal-name" placeholder="Nama lengkap sesuai identitas resmi">
+                    </div>
+                    <div>
+                        <label>Jenis Kartu Identitas</label>
+                        <select id="edit-id-type">
+                            <option value="KTP">KTP</option>
+                            <option value="SIM">SIM</option>
+                            <option value="Paspor">Paspor</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Nomor Kartu Identitas</label>
+                        <input type="text" id="edit-id-number" placeholder="Masukkan 16 digit NIK / Nomor Identitas">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 10px;">
+                    <button onclick="saveArtistProfile()" class="btn-soundon" style="padding: 12px 28px; font-size: 14px;">Simpan Perubahan</button>
+                    <button onclick="toggleEditArtistProfile(false)" style="background: #222; color: #fff; border: none; padding: 12px 24px; border-radius: 50px; font-weight: 700; cursor: pointer;">Batal</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: PENGATURAN AKUN, PENGGUNA & IZIN, KONTRAK, BAHASA -->
+        <section id="account-settings" class="dashboard dash-card hidden">
+            <h3 style="margin-bottom: 12px;">Pengaturan Akun</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Informasi akun login terhubung dengan Google Authentication Anda.</p>
+            <div class="profile-info-grid">
+                <div>
+                    <div class="profile-field-label">Email Akun Terdaftar</div>
+                    <div class="profile-field-value" id="settings-account-email">-</div>
+                </div>
+                <div>
+                    <div class="profile-field-label">User ID (UID VanTone)</div>
+                    <div class="profile-field-value" id="settings-account-uid" style="font-family: monospace; font-size: 0.85rem;">-</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="users-permissions" class="dashboard dash-card hidden">
+            <h3 style="margin-bottom: 12px;">Pengguna dan Izin</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Anda masuk sebagai <strong>Pemilik Utama (Owner)</strong> dengan akses penuh ke distribusi rilis, laporan analitik, dan penarikan royalti.</p>
+        </section>
+
+        <section id="contract-management" class="dashboard dash-card hidden">
+            <h3 style="margin-bottom: 12px;">Manajemen Kontrak</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">Perjanjian Distribusi Digital Non-Eksklusif VanTone Music Global aktif dengan skema bagi hasil <strong>80% Artis / 20% Platform</strong> serta <strong>100% Kepemilikan Master</strong> tetap pada Artis.</p>
+            <a href="terms-of-service.html" style="color: var(--primary); font-weight: 700; font-size: 0.9rem; text-decoration: none;">Baca Dokumen Ketentuan Layanan Lengkap →</a>
+        </section>
+
+        <section id="language-settings" class="dashboard dash-card hidden">
+            <h3 style="margin-bottom: 12px;">Pengaturan Bahasa</h3>
+            <label>Pilih Bahasa Antarmuka Dashboard</label>
+            <select style="max-width: 300px;">
+                <option value="id" selected>Bahasa Indonesia</option>
+                <option value="en">English (Global)</option>
+            </select>
+        </section>
+
+        <!-- SECTION 7: ADMIN PANEL -->
         <section id="admin-panel" class="dashboard hidden">
             <div class="dash-card">
                 <h3 style="margin-bottom: 16px; color: var(--primary);">Admin Panel — Kontrol Rilis &amp; Saldo</h3>
@@ -979,6 +1312,6 @@
         }
     }
 </script>
-<script src="script.js?v=4"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>
