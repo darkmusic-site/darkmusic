@@ -320,14 +320,14 @@
             background-color: var(--dark);
             color: var(--text-main);
             min-height: 80vh;
-            padding: 30px 0 60px;
+            padding: 24px 0 60px;
         }
         .dash-card {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 20px;
             padding: 24px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
         .dash-card label {
             display: block;
@@ -428,16 +428,80 @@
         }
         .dash-table th {
             text-align: left;
-            padding: 12px;
+            padding: 12px 10px;
             border-bottom: 1px solid var(--border-color);
             color: var(--text-muted);
             font-size: 12px;
+            white-space: nowrap;
         }
         .dash-table td {
-            padding: 14px 12px;
+            padding: 12px 10px;
             border-bottom: 1px solid var(--border-color);
-            font-size: 14px;
+            font-size: 13px;
+            vertical-align: middle;
         }
+        .dash-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* --- PAGINATION KECIL (< 10/100 >) --- */
+        .release-pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pagination-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a1a1a;
+            border: 1px solid #2e2e2e;
+            border-radius: 99px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #e5e5e5;
+        }
+        .pagination-arrow-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: background 0.15s, color 0.15s;
+        }
+        .pagination-arrow-btn:hover:not(:disabled) {
+            background: rgba(255, 0, 80, 0.2);
+            color: var(--primary);
+        }
+        .pagination-arrow-btn:disabled {
+            color: #444;
+            cursor: not-allowed;
+        }
+
+        /* --- TOMBOL TAMBAH RILIS DI BAWAH KATALOG --- */
+        .bottom-add-release-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #121212 0%, #19070e 100%);
+            border: 1px solid #2a1820;
+            border-radius: 18px;
+            padding: 20px 24px;
+            margin-top: 4px;
+        }
+
         #admin-panel .card-light {
             color: #111 !important;
         }
@@ -570,6 +634,7 @@
             .profile-trigger { padding: 4px; }
             .profile-trigger span { display: none; }
             .profile-info-grid { grid-template-columns: 1fr; }
+            .bottom-add-release-box { justify-content: center; text-align: center; }
         }
     </style>
 </head>
@@ -769,32 +834,55 @@
 <!-- DASHBOARD USER & ADMIN (AKTIF OTOMATIS SETELAH LOGIN) -->
 <main id="dashboard-content" class="hidden">
     <div class="container">
-        <div id="welcome-banner" class="dash-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-            <div>
-                <h2 style="font-size: 1.4rem;">Halo, <span id="user-name-welcome" style="color: var(--primary);">Artis</span> 👋</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Kelola distribusi musik, kredit royalti, dan penarikan dana Anda.</p>
-            </div>
-            <div style="display: flex; gap: 20px; align-items: center;">
-                <div>
-                    <span style="font-size: 11px; color: var(--text-muted);">Total Rilis</span>
-                    <p id="total-release-count" style="font-size: 1.3rem; font-weight: 800;">0</p>
-                </div>
-                <div>
-                    <span style="font-size: 11px; color: var(--text-muted);">Saldo Royalti</span>
-                    <p style="font-size: 1.3rem; font-weight: 800; color: #2ecc71;">$<span id="user-balance">0.00</span></p>
-                </div>
-            </div>
-        </div>
 
-        <!-- SECTION 1: UPLOAD & RILIS BARU -->
+        <!-- SECTION 1: RILISAN SAYA (DAFTAR LAGU DI ATAS, PAGINASI < 10/100 >, TOMBOL BUAT RILIS DI BAWAH) -->
         <section id="library" class="dashboard">
-            <div id="upload-teaser" class="dash-card" style="text-align: center; padding: 40px 20px;">
-                <h3 style="margin-bottom: 10px;">Siap Merilis Lagu Baru ke 150+ Platform?</h3>
-                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px;">Pastikan file audio dan artwork cover 3000x3000px Anda sudah siap.</p>
-                <button onclick="showUploadForm()" class="btn-soundon">+ Buat Rilis Baru</button>
+            <!-- Katalog Rilisan Saya -->
+            <div id="my-releases-card" class="dash-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h2 style="font-size: 1.35rem; font-weight: 800;">Rilisan Saya</h2>
+                        <span style="font-size: 12px; color: var(--text-muted);">Total Rilis: <strong id="total-release-count" style="color: #fff;">0</strong> lagu</span>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>Judul &amp; Artis</th>
+                                <th>Trek</th>
+                                <th>Tanggal Rilis</th>
+                                <th>Status Rilis</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="my-release-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- KONTROL PAGINASI KECIL (< 10/100 >) MUNCUL OTOMATIS JIKA LAGU > 10 -->
+                <div id="release-pagination-bar" class="release-pagination-bar hidden">
+                    <span id="release-pagination-summary" style="font-size: 12px; color: var(--text-muted);">Menampilkan 1-10 dari 0</span>
+                    <div class="pagination-pill">
+                        <button type="button" id="btn-prev-release-page" class="pagination-arrow-btn" onclick="changeReleasePage(-1)" title="Halaman Sebelumnya">&lt;</button>
+                        <span id="release-page-indicator">10/10</span>
+                        <button type="button" id="btn-next-release-page" class="pagination-arrow-btn" onclick="changeReleasePage(1)" title="Halaman Berikutnya">&gt;</button>
+                    </div>
+                </div>
             </div>
 
-            <div id="real-upload-form" class="dash-card hidden">
+            <!-- TOMBOL BUAT RILIS BARU DI BAWAH DAFTAR LAGU -->
+            <div id="upload-teaser" class="bottom-add-release-box">
+                <div>
+                    <h3 style="font-size: 1.05rem; margin-bottom: 4px;">Siap Merilis Lagu Baru ke 150+ Platform?</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">Pastikan file audio dan artwork cover 3000x3000px Anda sudah siap.</p>
+                </div>
+                <button onclick="showUploadForm()" class="btn-soundon" style="padding: 12px 28px; font-size: 14px;">+ Buat Rilis Baru</button>
+            </div>
+
+            <!-- FORM DISTRIBUSI RILIS BARU (MUNCUL SAAT KLIK + BUAT RILIS BARU) -->
+            <div id="real-upload-form" class="dash-card hidden" style="margin-top: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h3>Form Distribusi Rilis Baru</h3>
                     <button onclick="hideUploadForm()" style="background: #222; color: #fff; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer;">Batal</button>
@@ -1010,25 +1098,7 @@
             </div>
         </section>
 
-        <!-- SECTION 2: KATALOG RILIS SAYA -->
-        <section id="my-releases" class="dashboard dash-card">
-            <h3 style="margin-bottom: 16px;">Katalog Rilis Saya</h3>
-            <div style="overflow-x: auto;">
-                <table class="dash-table">
-                    <thead>
-                        <tr>
-                            <th>Judul &amp; Artis</th>
-                            <th>Tanggal Rilis</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="my-release-body"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- SECTION 3: ANALITIK & RIWAYAT PENDAPATAN -->
+        <!-- SECTION 2: ANALITIK & RIWAYAT PENDAPATAN -->
         <section id="earnings-history" class="dashboard hidden">
             <div class="dash-card">
                 <h3 style="margin-bottom: 16px;">Statistik Streaming</h3>
@@ -1066,7 +1136,7 @@
             </div>
         </section>
 
-        <!-- SECTION 4: TARIK DANA / PENGHASILAN -->
+        <!-- SECTION 3: TARIK DANA / PENGHASILAN -->
         <section id="withdraw" class="dashboard dash-card hidden">
             <h3 style="margin-bottom: 8px;">Penarikan Royalti (PayPal)</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Saldo tersedia untuk ditarik: <strong style="color: #2ecc71;">$<span id="user-balance-wd">0.00</span></strong></p>
@@ -1081,7 +1151,7 @@
             <button onclick="requestWithdraw()" class="btn-soundon">Ajukan Penarikan</button>
         </section>
 
-        <!-- SECTION 5: HALAMAN PROFIL ARTIS (SOUNDON STYLE + UPLOAD LOGO 500x500 COMPRESSED) -->
+        <!-- SECTION 4: HALAMAN PROFIL ARTIS (SOUNDON STYLE + UPLOAD LOGO 500x500 COMPRESSED) -->
         <section id="artist-profile" class="dashboard dash-card hidden">
             <!-- Header Avatar + Nama + Tombol Edit -->
             <div class="artist-profile-header">
@@ -1222,7 +1292,7 @@
             </div>
         </section>
 
-        <!-- SECTION 6: PENGATURAN AKUN, PENGGUNA & IZIN, KONTRAK, BAHASA -->
+        <!-- SECTION 5: PENGATURAN AKUN, PENGGUNA & IZIN, KONTRAK, BAHASA -->
         <section id="account-settings" class="dashboard dash-card hidden">
             <h3 style="margin-bottom: 12px;">Pengaturan Akun</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Informasi akun login terhubung dengan Google Authentication Anda.</p>
@@ -1258,7 +1328,7 @@
             </select>
         </section>
 
-        <!-- SECTION 7: ADMIN PANEL (DILENGKAPI DATABASE PROFIL & LEGAL SEMUA ARTIS) -->
+        <!-- SECTION 6: ADMIN PANEL -->
         <section id="admin-panel" class="dashboard hidden">
             <div class="dash-card">
                 <h3 style="margin-bottom: 16px; color: var(--primary);">Admin Panel — Kontrol Rilis &amp; Saldo</h3>
@@ -1358,6 +1428,6 @@
         }
     }
 </script>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>
