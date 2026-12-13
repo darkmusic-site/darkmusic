@@ -38,6 +38,12 @@ auth.onAuthStateChanged(user => {
         document.getElementById('user-name-display').innerText = user.displayName;
         document.getElementById('user-name-welcome').innerText = user.displayName;
 
+        // Isi info pengaturan akun
+        const elSetEmail = document.getElementById('settings-account-email');
+        const elSetUid = document.getElementById('settings-account-uid');
+        if (elSetEmail) elSetEmail.innerText = user.email || '-';
+        if (elSetUid) elSetUid.innerText = user.uid;
+
         // OTOMATIS TAMBAH DETAIL DATA USER TANPA MENGHAPUS SALDO
         db.collection('users').doc(user.uid).set({
             uid: user.uid,
@@ -48,6 +54,7 @@ auth.onAuthStateChanged(user => {
         }, { merge: true });
 
         checkAndLockArtist(user.uid); 
+        loadArtistProfile(user);
 
         loadMyReleases(user.uid);
         listenToBalance(user.uid);
@@ -64,7 +71,7 @@ auth.onAuthStateChanged(user => {
             }
             if(adminLinkMobile) {
                 adminLinkMobile.classList.remove('hidden');
-                adminLinkMobile.style.display = 'block';
+                adminLinkMobile.style.display = 'flex';
             }
             loadAdminPanel();
         } else {
@@ -84,6 +91,130 @@ auth.onAuthStateChanged(user => {
         if(dashboard) dashboard.classList.add('hidden');
     }
 });
+
+// ==========================================
+// LOGIKA HALAMAN PROFIL ARTIS (SOUNDON STYLE)
+// ==========================================
+function loadArtistProfile(user) {
+    if (!user) return;
+    const avatarEl = document.getElementById('profile-page-avatar');
+    if (avatarEl && user.photoURL) avatarEl.src = user.photoURL;
+
+    db.collection('users').doc(user.uid).onSnapshot(doc => {
+        const d = doc.exists ? doc.data() : {};
+        const artistName = d.artistStageName || d.name || user.displayName || 'Artis VanTone';
+        const phone = d.phone || '';
+        const region = d.region || 'Indonesia';
+        const dob = d.dob || '';
+        const tiktok = d.tiktok || '';
+        const legalName = d.legalName || '';
+        const idType = d.idType || 'KTP';
+        const idNumber = d.idNumber || '';
+
+        // Tampilan Read-Only
+        const elHeading = document.getElementById('profile-page-heading-name');
+        const elName = document.getElementById('view-artist-name');
+        const elEmail = document.getElementById('view-artist-email');
+        const elPhone = document.getElementById('view-artist-phone');
+        const elRegion = document.getElementById('view-artist-region');
+        const elDob = document.getElementById('view-artist-dob');
+        const elTiktok = document.getElementById('view-artist-tiktok');
+        const elLegalName = document.getElementById('view-legal-name');
+        const elIdType = document.getElementById('view-id-type');
+        const elIdNum = document.getElementById('view-id-number');
+        const elClaim = document.getElementById('view-claim-status');
+
+        if (elHeading) elHeading.innerText = artistName;
+        if (elName) elName.innerText = artistName;
+        if (elEmail) elEmail.innerText = user.email || '-';
+        if (elPhone) elPhone.innerText = phone || 'Belum diisi';
+        if (elRegion) elRegion.innerText = region;
+        if (elDob) elDob.innerText = dob || 'Belum diisi';
+        if (elTiktok) elTiktok.innerText = tiktok || 'N/A';
+        if (elLegalName) elLegalName.innerText = legalName || 'Belum diisi';
+        if (elIdType) elIdType.innerText = idType;
+        if (elIdNum) elIdNum.innerText = idNumber || 'Belum diisi';
+
+        if (elClaim) {
+            if (legalName && idNumber) {
+                elClaim.innerHTML = `<span style="color:#2ecc71; font-weight:700;">✓ Data Identitas Legal Terisi</span> — Profil artis Anda siap diverifikasi untuk klaim resmi di DSP.`;
+            } else {
+                elClaim.innerText = 'Lengkapi Informasi Artis dan Informasi Legal Anda untuk mengklaim dan memverifikasi profil artis resmi di seluruh platform.';
+            }
+        }
+
+        // Isi Form Edit agar sinkron
+        const inName = document.getElementById('edit-artist-name');
+        const inPhone = document.getElementById('edit-artist-phone');
+        const inDob = document.getElementById('edit-artist-dob');
+        const inRegion = document.getElementById('edit-artist-region');
+        const inTiktok = document.getElementById('edit-artist-tiktok');
+        const inLegal = document.getElementById('edit-legal-name');
+        const inIdType = document.getElementById('edit-id-type');
+        const inIdNum = document.getElementById('edit-id-number');
+
+        if (inName) inName.value = artistName;
+        if (inPhone) inPhone.value = phone;
+        if (inDob) inDob.value = dob;
+        if (inRegion) inRegion.value = region;
+        if (inTiktok) inTiktok.value = tiktok;
+        if (inLegal) inLegal.value = legalName;
+        if (inIdType) inIdType.value = idType;
+        if (inIdNum) inIdNum.value = idNumber;
+    });
+}
+
+function toggleEditArtistProfile(forceEdit = null) {
+    const viewBox = document.getElementById('artist-profile-view');
+    const editBox = document.getElementById('artist-profile-edit');
+    if (!viewBox || !editBox) return;
+
+    const showEdit = (forceEdit !== null) ? forceEdit : editBox.classList.contains('hidden');
+    if (showEdit) {
+        viewBox.classList.add('hidden');
+        editBox.classList.remove('hidden');
+    } else {
+        editBox.classList.add('hidden');
+        viewBox.classList.remove('hidden');
+    }
+}
+
+async function saveArtistProfile() {
+    const user = auth.currentUser;
+    if (!user) return alert("Silakan login terlebih dahulu!");
+
+    const artistStageName = document.getElementById('edit-artist-name').value.trim();
+    const phone = document.getElementById('edit-artist-phone').value.trim();
+    const dob = document.getElementById('edit-artist-dob').value;
+    const region = document.getElementById('edit-artist-region').value.trim() || 'Indonesia';
+    const tiktok = document.getElementById('edit-artist-tiktok').value.trim();
+    const legalName = document.getElementById('edit-legal-name').value.trim();
+    const idType = document.getElementById('edit-id-type').value;
+    const idNumber = document.getElementById('edit-id-number').value.trim();
+
+    if (!artistStageName) {
+        return alert("Nama Artis tidak boleh kosong!");
+    }
+
+    try {
+        await db.collection('users').doc(user.uid).set({
+            artistStageName,
+            phone,
+            dob,
+            region,
+            tiktok,
+            legalName,
+            idType,
+            idNumber,
+            profileUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        alert("✅ Profil Artis dan Informasi Legal berhasil disimpan!");
+        toggleEditArtistProfile(false);
+    } catch (e) {
+        alert("Gagal menyimpan profil: " + e.message);
+    }
+}
 
 // ==========================================
 // LOGIKA LOCK NAMA ARTIS
@@ -145,13 +276,11 @@ async function requestWithdraw() {
     const paypalEmail = elEmail.value.trim().toLowerCase();
     const currentBalance = parseFloat(elBalance.innerText) || 0;
 
-    // 1. Cek kolom kosong
     if (!paypalName || !paypalEmail) {
         alert("⚠️ Mohon lengkapi Nama Pemilik dan Email PayPal!");
         return;
     }
 
-    // 2. Cek nama minimal 3 huruf & hanya huruf/spasi/titik/tanda hubung
     const nameRegex = /^[a-zA-Z\s.'-]{3,}$/;
     if (!nameRegex.test(paypalName)) {
         elName.focus();
@@ -159,7 +288,6 @@ async function requestWithdraw() {
         return;
     }
 
-    // 3. Cek format email wajib valid (contoh: nama@gmail.com)
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!emailRegex.test(paypalEmail)) {
         elEmail.focus();
@@ -167,7 +295,6 @@ async function requestWithdraw() {
         return;
     }
 
-    // 4. Cek saldo (sesuai aturan minimum penarikan)
     if (currentBalance <= 0) {
         alert("Saldo Anda $0.00. Tidak ada saldo untuk ditarik.");
         return;
@@ -201,7 +328,6 @@ async function requestWithdraw() {
         }
     }
 }
-
 
 // ==========================================
 // RIWAYAT PENDAPATAN
@@ -269,9 +395,39 @@ function showSection(id) {
         loadAdminPanel();
     }
 
+    // Sembunyikan semua section dashboard terlebih dahulu
     document.querySelectorAll('.dashboard').forEach(s => s.classList.add('hidden'));
+
+    // Jika membuka Rilis Saya ('library'), tampilkan juga Katalog Rilis Saya ('my-releases') di bawahnya
     const target = document.getElementById(id);
-    if(target) target.classList.remove('hidden');
+    if (target) target.classList.remove('hidden');
+
+    if (id === 'library') {
+        const myReleases = document.getElementById('my-releases');
+        if (myReleases) myReleases.classList.remove('hidden');
+    }
+
+    // Sembunyikan welcome banner saat berada di halaman Profil Artis agar fokus seperti SoundOn
+    const welcomeBanner = document.getElementById('welcome-banner');
+    if (welcomeBanner) {
+        if (id === 'artist-profile') {
+            welcomeBanner.classList.add('hidden');
+        } else {
+            welcomeBanner.classList.remove('hidden');
+        }
+    }
+
+    // Tandai menu aktif di header bar
+    document.querySelectorAll('.nav-user-links a').forEach(a => a.classList.remove('nav-active'));
+    if (id === 'library' || id === 'my-releases') {
+        document.getElementById('nav-btn-rilis')?.classList.add('nav-active');
+    } else if (id === 'earnings-history') {
+        document.getElementById('nav-btn-analitik')?.classList.add('nav-active');
+    } else if (id === 'withdraw') {
+        document.getElementById('nav-btn-penghasilan')?.classList.add('nav-active');
+    } else if (id === 'admin-panel') {
+        document.getElementById('admin-link')?.classList.add('nav-active');
+    }
     
     const dropdown = document.getElementById('profile-dropdown');
     if(dropdown) dropdown.classList.remove('active');
@@ -319,7 +475,6 @@ async function distribute() {
     const artist = document.getElementById('artist-name').value.trim();
     const performerRole = document.getElementById('performer-role') ? document.getElementById('performer-role').value : 'Vocals';
     
-    // AMBIL DATA INPUT PENULIS & PRODUSER BARU (SINKRON DENGAN HTML)
     const writer = document.getElementById('song-writer') ? document.getElementById('song-writer').value.trim() : '';
     const producer = document.getElementById('song-producer') ? document.getElementById('song-producer').value.trim() : '';
     
@@ -347,7 +502,6 @@ async function distribute() {
         return;
     }
 
-    // Validasi input wajib terisi, termasuk penulis dan produser
     if(!audioInput.files[0] || !artworkInput.files[0] || !title || !artist || !writer || !producer || stores.length === 0) {
         return alert("Mohon lengkapi semua data, termasuk Penulis dan Produser, sebelum mengunggah!");
     }
@@ -409,8 +563,8 @@ async function distribute() {
             titleLanguage,
             artist, 
             performerRole,
-            writer,      // Mengirim field penulis ke Firestore
-            producer,    // Mengirim field produser ke Firestore
+            writer,
+            producer,
             audioLink: audioUrl,     
             artworkLink: artworkUrl, 
             stores, 
@@ -504,7 +658,7 @@ function loadMyReleases(uid) {
 }
 
 // ==========================================
-// ADMIN PANEL LOGIC (KREDIT PENULIS, PRODUSER, BAHASA, LIRIK & AI TAG LENGKAP)
+// ADMIN PANEL LOGIC
 // ==========================================
 function loadAdminPanel() {
     if (!isAdminUser(auth.currentUser)) return;
@@ -847,6 +1001,7 @@ async function hapusRilisDecline(id, judulLagu) {
         }
     }
 }
+
 function cekFormatPaypalRealtime() {
     const emailInput = document.getElementById('wd-paypal-email');
     const errEl = document.getElementById('wd-email-error');
@@ -863,4 +1018,3 @@ function cekFormatPaypalRealtime() {
         emailInput.style.borderColor = '#2c2c2c';
     }
 }
-
