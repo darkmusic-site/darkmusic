@@ -36,7 +36,6 @@ auth.onAuthStateChanged(user => {
         
         document.getElementById('user-photo').src = user.photoURL;
         document.getElementById('user-name-display').innerText = user.displayName;
-        document.getElementById('user-name-welcome').innerText = user.displayName;
 
         // Isi info pengaturan akun
         const elSetEmail = document.getElementById('settings-account-email');
@@ -111,7 +110,6 @@ function compressImageTo500x500(file) {
                 canvas.height = targetSize;
                 const ctx = canvas.getContext('2d');
 
-                // Center crop agar rasio 1:1 (500x500) tanpa gepeng
                 const minSide = Math.min(img.width, img.height);
                 const sx = (img.width - minSide) / 2;
                 const sy = (img.height - minSide) / 2;
@@ -120,7 +118,6 @@ function compressImageTo500x500(file) {
                 ctx.imageSmoothingQuality = 'high';
                 ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
 
-                // Kompres ke JPEG kualitas 0.82
                 canvas.toBlob((blob) => {
                     if (blob) {
                         resolve({
@@ -177,20 +174,16 @@ function loadArtistProfile(user) {
         const idType = d.idType || 'KTP';
         const idNumber = d.idNumber || '';
 
-        // Sinkronisasi Foto Profil di Header Bar & Halaman Profil
         const headerPhoto = document.getElementById('user-photo');
         const headerName = document.getElementById('user-name-display');
-        const welcomeName = document.getElementById('user-name-welcome');
         const pageAvatar = document.getElementById('profile-page-avatar');
         const editAvatarPreview = document.getElementById('edit-avatar-preview');
 
         if (headerPhoto) headerPhoto.src = avatarUrl;
         if (headerName) headerName.innerText = artistName;
-        if (welcomeName) welcomeName.innerText = artistName;
         if (pageAvatar) pageAvatar.src = avatarUrl;
         if (editAvatarPreview && !compressedAvatarBlob) editAvatarPreview.src = avatarUrl;
 
-        // Tampilan Read-Only
         const elHeading = document.getElementById('profile-page-heading-name');
         const elName = document.getElementById('view-artist-name');
         const elEmail = document.getElementById('view-artist-email');
@@ -222,7 +215,6 @@ function loadArtistProfile(user) {
             }
         }
 
-        // Isi Form Edit agar sinkron
         const inName = document.getElementById('edit-artist-name');
         const inPhone = document.getElementById('edit-artist-phone');
         const inDob = document.getElementById('edit-artist-dob');
@@ -310,7 +302,6 @@ async function saveArtistProfile() {
             profileUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
 
-        // Jika pengguna memilih foto profil / logo baru, upload versi 500x500 terkompres ke Cloudinary
         if (compressedAvatarBlob) {
             if (statusText) statusText.innerText = "Mengunggah foto profil 500x500px ke Cloudinary...";
             const urlCloudinary = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`;
@@ -382,8 +373,8 @@ function checkAndLockArtist(uid) {
 function listenToBalance(uid) {
     db.collection("users").doc(uid).onSnapshot(doc => {
         const bal = doc.exists ? (doc.data().balance || 0) : 0;
-        document.getElementById('user-balance').innerText = bal.toFixed(2);
-        document.getElementById('user-balance-wd').innerText = bal.toFixed(2);
+        const elBalWd = document.getElementById('user-balance-wd');
+        if (elBalWd) elBalWd.innerText = bal.toFixed(2);
     });
 }
 
@@ -393,7 +384,7 @@ async function requestWithdraw() {
     
     const elName = document.getElementById('wd-paypal-name');
     const elEmail = document.getElementById('wd-paypal-email');
-    const elBalance = document.getElementById('user-balance');
+    const elBalance = document.getElementById('user-balance-wd');
 
     if (!elName || !elEmail || !elBalance) {
         alert("Sistem Error: Elemen input tidak ditemukan di HTML.");
@@ -528,22 +519,8 @@ function showSection(id) {
     const target = document.getElementById(id);
     if (target) target.classList.remove('hidden');
 
-    if (id === 'library') {
-        const myReleases = document.getElementById('my-releases');
-        if (myReleases) myReleases.classList.remove('hidden');
-    }
-
-    const welcomeBanner = document.getElementById('welcome-banner');
-    if (welcomeBanner) {
-        if (id === 'artist-profile') {
-            welcomeBanner.classList.add('hidden');
-        } else {
-            welcomeBanner.classList.remove('hidden');
-        }
-    }
-
     document.querySelectorAll('.nav-user-links a').forEach(a => a.classList.remove('nav-active'));
-    if (id === 'library' || id === 'my-releases') {
+    if (id === 'library') {
         document.getElementById('nav-btn-rilis')?.classList.add('nav-active');
     } else if (id === 'earnings-history') {
         document.getElementById('nav-btn-analitik')?.classList.add('nav-active');
@@ -561,6 +538,7 @@ function showSection(id) {
 function showUploadForm() { 
     document.getElementById('upload-teaser').classList.add('hidden'); 
     document.getElementById('real-upload-form').classList.remove('hidden'); 
+    document.getElementById('real-upload-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function hideUploadForm() { 
     document.getElementById('upload-teaser').classList.remove('hidden'); 
@@ -568,10 +546,14 @@ function hideUploadForm() {
 }
 
 // ==========================================
-// RILIS & TABEL
+// RILIS & TABEL DENGAN PAGINASI 10 LAGU PER HALAMAN (< 10/100 >)
 // ==========================================
 const CLOUDINARY_CLOUD_NAME = "dqb0x46ny";
 const CLOUDINARY_UPLOAD_PRESET = "Vantone_preset"; 
+
+let allUserReleases = [];
+let currentReleasePage = 1;
+const RELEASES_PER_PAGE = 10;
 
 function validateImageResolution(file) {
     return new Promise((resolve) => {
@@ -719,17 +701,15 @@ async function distribute() {
 
 function loadMyReleases(uid) {
     db.collection('releases').where('uid', '==', uid).onSnapshot(snap => {
-        const body = document.getElementById('my-release-body');
-        if(!body) return;
-        body.innerHTML = "";
-        document.getElementById('total-release-count').innerText = snap.size;
+        const countEl = document.getElementById('total-release-count');
+        if (countEl) countEl.innerText = snap.size;
 
+        let list = [];
         snap.forEach(doc => {
             const d = doc.data();
             const docId = doc.id;
-            
             const statusLagu = d.status ? d.status.toLowerCase() : 'review';
-            
+
             if (d.isNewStatus === true) {
                 db.collection('releases').doc(docId).update({ isNewStatus: false });
 
@@ -740,45 +720,112 @@ function loadMyReleases(uid) {
                 }
             }
 
-            let dotClass = "dot-review"; 
-            if(statusLagu === 'live' || statusLagu === 'approve') dotClass = "dot-live"; 
-            if(statusLagu === 'decline') dotClass = "dot-decline"; 
-
-            const aiBadge = (d.aiAudio || d.aiCover)
-                ? `<span style="background:#262626; color:#ff759f; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px;">AI Tag</span>`
-                : "";
-
-            let actionHTML = "-";
-            
-            if (statusLagu === 'live') {
-                actionHTML = `
-                    <button onclick="lihatMetadataArtis('${docId}')" style="background:#e2e8f0; color:#1e293b; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:700;">
-                        📄 Lihat Data
-                    </button>
-                `;
-            } else if (statusLagu === 'decline') {
-                actionHTML = `
-                    <button onclick="hapusRilisDecline('${docId}', '${d.title}')" style="background:#fee2e2; color:#ef4444; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:11px; display:inline-flex; align-items:center; justify-content:center;" title="Hapus Lagu Ini">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                    </button>
-                `;
-            }
-
-            body.innerHTML += `
-                <tr>
-                    <td>
-                        <div style="font-weight:700;">${d.title} ${aiBadge}</div>
-                        <div style="font-size:11px; color:#888;">${d.artist} (${d.performerRole || 'Vocals'})</div>
-                    </td>
-                    <td>${d.releaseDate || "-"}</td>
-                    <td>
-                        <span class="status-dot ${dotClass}"></span>
-                        <span style="font-size:12px; text-transform: capitalize;">${d.status}</span>
-                    </td>
-                    <td>${actionHTML}</td>
-                </tr>`;
+            list.push({ id: docId, ...d });
         });
+
+        // Urutkan dari yang terbaru diunggah
+        list.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+        allUserReleases = list;
+
+        const totalPages = Math.max(1, Math.ceil(allUserReleases.length / RELEASES_PER_PAGE));
+        if (currentReleasePage > totalPages) currentReleasePage = totalPages;
+
+        renderReleasesPage();
     });
+}
+
+function changeReleasePage(delta) {
+    const totalPages = Math.max(1, Math.ceil(allUserReleases.length / RELEASES_PER_PAGE));
+    const nextPage = currentReleasePage + delta;
+    if (nextPage < 1 || nextPage > totalPages) return;
+    currentReleasePage = nextPage;
+    renderReleasesPage();
+}
+
+function renderReleasesPage() {
+    const body = document.getElementById('my-release-body');
+    const paginationBar = document.getElementById('release-pagination-bar');
+    const summaryEl = document.getElementById('release-pagination-summary');
+    const indicatorEl = document.getElementById('release-page-indicator');
+    const btnPrev = document.getElementById('btn-prev-release-page');
+    const btnNext = document.getElementById('btn-next-release-page');
+
+    if (!body) return;
+    body.innerHTML = "";
+
+    const totalItems = allUserReleases.length;
+
+    if (totalItems === 0) {
+        body.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:34px 16px; color:#888;">Belum ada rilisan lagu. Klik tombol <strong>+ Buat Rilis Baru</strong> di bawah untuk mulai merilis lagu pertama Anda.</td></tr>`;
+        if (paginationBar) paginationBar.classList.add('hidden');
+        return;
+    }
+
+    const startIndex = (currentReleasePage - 1) * RELEASES_PER_PAGE;
+    const endIndex = Math.min(startIndex + RELEASES_PER_PAGE, totalItems);
+    const pageItems = allUserReleases.slice(startIndex, endIndex);
+
+    pageItems.forEach(d => {
+        const docId = d.id;
+        const statusLagu = d.status ? d.status.toLowerCase() : 'review';
+        const thumbUrl = d.artworkLink || 'https://via.placeholder.com/44?text=♪';
+
+        let dotClass = "dot-review"; 
+        if (statusLagu === 'live' || statusLagu === 'approve') dotClass = "dot-live"; 
+        if (statusLagu === 'decline') dotClass = "dot-decline"; 
+
+        const aiBadge = (d.aiAudio || d.aiCover)
+            ? `<span style="background:#262626; color:#ff759f; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px;">AI Tag</span>`
+            : "";
+
+        let actionHTML = "-";
+        if (statusLagu === 'live') {
+            actionHTML = `
+                <button onclick="lihatMetadataArtis('${docId}')" style="background:#e2e8f0; color:#1e293b; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:700;">
+                    📄 Lihat Data
+                </button>
+            `;
+        } else if (statusLagu === 'decline') {
+            const safeTitle = (d.title || '').replace(/'/g, "\\'");
+            actionHTML = `
+                <button onclick="hapusRilisDecline('${docId}', '${safeTitle}')" style="background:#fee2e2; color:#ef4444; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:11px; display:inline-flex; align-items:center; justify-content:center;" title="Hapus Lagu Ini">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                </button>
+            `;
+        }
+
+        body.innerHTML += `
+            <tr>
+                <td>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <img src="${thumbUrl}" alt="Cover" style="width:40px; height:40px; border-radius:8px; object-fit:cover; border:1px solid #2a2a2a; flex-shrink:0;">
+                        <div>
+                            <div style="font-weight:700; color:#fff;">${d.title} ${aiBadge}</div>
+                            <div style="font-size:11px; color:#888;">${d.artist}</div>
+                        </div>
+                    </div>
+                </td>
+                <td style="color:#aaa; font-weight:600;">1</td>
+                <td style="white-space:nowrap;">${d.releaseDate || "-"}</td>
+                <td style="white-space:nowrap;">
+                    <span class="status-dot ${dotClass}"></span>
+                    <span style="font-size:12px; text-transform: capitalize;">${d.status}</span>
+                </td>
+                <td>${actionHTML}</td>
+            </tr>`;
+    });
+
+    // Tampilkan tombol kecil paginasi (< 10/100 >) jika lagu sudah mencapai lebih dari 10 lagu
+    if (totalItems > RELEASES_PER_PAGE && paginationBar) {
+        paginationBar.classList.remove('hidden');
+        const totalPages = Math.ceil(totalItems / RELEASES_PER_PAGE);
+        if (summaryEl) summaryEl.innerText = `Menampilkan ${startIndex + 1}-${endIndex} dari ${totalItems} lagu`;
+        if (indicatorEl) indicatorEl.innerText = `${endIndex}/${totalItems}`;
+        if (btnPrev) btnPrev.disabled = currentReleasePage <= 1;
+        if (btnNext) btnNext.disabled = currentReleasePage >= totalPages;
+    } else if (paginationBar) {
+        paginationBar.classList.add('hidden');
+    }
 }
 
 // ==========================================
