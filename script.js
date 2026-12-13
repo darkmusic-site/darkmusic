@@ -44,12 +44,12 @@ auth.onAuthStateChanged(user => {
         if (elSetEmail) elSetEmail.innerText = user.email || '-';
         if (elSetUid) elSetUid.innerText = user.uid;
 
-        // OTOMATIS TAMBAH DETAIL DATA USER TANPA MENGHAPUS SALDO
+        // OTOMATIS TAMBAH DETAIL DATA USER TANPA MENGHAPUS SALDO ATAU FOTO CUSTOM
         db.collection('users').doc(user.uid).set({
             uid: user.uid,
             name: user.displayName,
             email: user.email,
-            photoURL: user.photoURL,
+            googlePhotoURL: user.photoURL,
             lastLogin: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
 
@@ -93,16 +93,82 @@ auth.onAuthStateChanged(user => {
 });
 
 // ==========================================
-// LOGIKA HALAMAN PROFIL ARTIS (SOUNDON STYLE)
+// LOGIKA HALAMAN PROFIL ARTIS & KOMPRESI LOGO 500x500
 // ==========================================
+let compressedAvatarBlob = null;
+
+function compressImageTo500x500(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = function (event) {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = function () {
+                const canvas = document.createElement('canvas');
+                const targetSize = 500;
+                canvas.width = targetSize;
+                canvas.height = targetSize;
+                const ctx = canvas.getContext('2d');
+
+                // Center crop agar rasio 1:1 (500x500) tanpa gepeng
+                const minSide = Math.min(img.width, img.height);
+                const sx = (img.width - minSide) / 2;
+                const sy = (img.height - minSide) / 2;
+
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+                // Kompres ke JPEG kualitas 0.82
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        resolve({
+                            blob,
+                            previewUrl: canvas.toDataURL('image/jpeg', 0.82)
+                        });
+                    } else {
+                        reject(new Error("Gagal mengompres gambar."));
+                    }
+                }, 'image/jpeg', 0.82);
+            };
+            img.onerror = () => reject(new Error("File gambar tidak valid."));
+        };
+        reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+    });
+}
+
+async function previewAndCompressAvatar(event) {
+    const file = event.target.files[0];
+    const infoEl = document.getElementById('avatar-compress-info');
+    const previewEl = document.getElementById('edit-avatar-preview');
+    if (!file) return;
+
+    try {
+        const originalKB = (file.size / 1024).toFixed(1);
+        const { blob, previewUrl } = await compressImageTo500x500(file);
+        compressedAvatarBlob = blob;
+        const compressedKB = (blob.size / 1024).toFixed(1);
+
+        if (previewEl) previewEl.src = previewUrl;
+        if (infoEl) {
+            infoEl.classList.remove('hidden');
+            infoEl.innerText = `✓ Siap diunggah: 500x500px (${originalKB} KB → terkompres ${compressedKB} KB)`;
+        }
+    } catch (err) {
+        compressedAvatarBlob = null;
+        alert(err.message);
+    }
+}
+
 function loadArtistProfile(user) {
     if (!user) return;
-    const avatarEl = document.getElementById('profile-page-avatar');
-    if (avatarEl && user.photoURL) avatarEl.src = user.photoURL;
+    const defaultAvatar = user.photoURL || 'https://via.placeholder.com/110';
 
     db.collection('users').doc(user.uid).onSnapshot(doc => {
         const d = doc.exists ? doc.data() : {};
         const artistName = d.artistStageName || d.name || user.displayName || 'Artis VanTone';
+        const avatarUrl = d.customAvatarUrl || d.photoURL || defaultAvatar;
         const phone = d.phone || '';
         const region = d.region || 'Indonesia';
         const dob = d.dob || '';
@@ -110,6 +176,19 @@ function loadArtistProfile(user) {
         const legalName = d.legalName || '';
         const idType = d.idType || 'KTP';
         const idNumber = d.idNumber || '';
+
+        // Sinkronisasi Foto Profil di Header Bar & Halaman Profil
+        const headerPhoto = document.getElementById('user-photo');
+        const headerName = document.getElementById('user-name-display');
+        const welcomeName = document.getElementById('user-name-welcome');
+        const pageAvatar = document.getElementById('profile-page-avatar');
+        const editAvatarPreview = document.getElementById('edit-avatar-preview');
+
+        if (headerPhoto) headerPhoto.src = avatarUrl;
+        if (headerName) headerName.innerText = artistName;
+        if (welcomeName) welcomeName.innerText = artistName;
+        if (pageAvatar) pageAvatar.src = avatarUrl;
+        if (editAvatarPreview && !compressedAvatarBlob) editAvatarPreview.src = avatarUrl;
 
         // Tampilan Read-Only
         const elHeading = document.getElementById('profile-page-heading-name');
@@ -167,15 +246,23 @@ function loadArtistProfile(user) {
 function toggleEditArtistProfile(forceEdit = null) {
     const viewBox = document.getElementById('artist-profile-view');
     const editBox = document.getElementById('artist-profile-edit');
+    const btnEditTop = document.getElementById('btn-toggle-edit-profile');
     if (!viewBox || !editBox) return;
 
     const showEdit = (forceEdit !== null) ? forceEdit : editBox.classList.contains('hidden');
     if (showEdit) {
         viewBox.classList.add('hidden');
         editBox.classList.remove('hidden');
+        if (btnEditTop) btnEditTop.classList.add('hidden');
     } else {
         editBox.classList.add('hidden');
         viewBox.classList.remove('hidden');
+        if (btnEditTop) btnEditTop.classList.remove('hidden');
+        compressedAvatarBlob = null;
+        const fileInput = document.getElementById('edit-avatar-file');
+        const infoEl = document.getElementById('avatar-compress-info');
+        if (fileInput) fileInput.value = '';
+        if (infoEl) infoEl.classList.add('hidden');
     }
 }
 
@@ -192,12 +279,26 @@ async function saveArtistProfile() {
     const idType = document.getElementById('edit-id-type').value;
     const idNumber = document.getElementById('edit-id-number').value.trim();
 
+    const btnSave = document.getElementById('btn-save-artist-profile');
+    const statusText = document.getElementById('profile-save-status');
+
     if (!artistStageName) {
         return alert("Nama Artis tidak boleh kosong!");
     }
 
+    if (btnSave) {
+        btnSave.disabled = true;
+        btnSave.innerText = "Menyimpan...";
+    }
+    if (statusText) {
+        statusText.classList.remove('hidden');
+        statusText.innerText = "Memproses penyimpanan data profil...";
+    }
+
     try {
-        await db.collection('users').doc(user.uid).set({
+        const updatePayload = {
+            uid: user.uid,
+            email: user.email,
             artistStageName,
             phone,
             dob,
@@ -207,12 +308,39 @@ async function saveArtistProfile() {
             idType,
             idNumber,
             profileUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        };
 
-        alert("✅ Profil Artis dan Informasi Legal berhasil disimpan!");
+        // Jika pengguna memilih foto profil / logo baru, upload versi 500x500 terkompres ke Cloudinary
+        if (compressedAvatarBlob) {
+            if (statusText) statusText.innerText = "Mengunggah foto profil 500x500px ke Cloudinary...";
+            const urlCloudinary = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`;
+            const formData = new FormData();
+            formData.append("file", compressedAvatarBlob, `avatar_${user.uid}_500x500.jpg`);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            formData.append("resource_type", "image");
+
+            const res = await fetch(urlCloudinary, { method: "POST", body: formData });
+            const data = await res.json();
+            if (!data.secure_url) throw new Error("Gagal mengunggah foto profil ke Cloudinary.");
+
+            updatePayload.customAvatarUrl = data.secure_url;
+            updatePayload.photoURL = data.secure_url;
+        }
+
+        if (statusText) statusText.innerText = "Menyimpan permanen ke database VanTone...";
+        await db.collection('users').doc(user.uid).set(updatePayload, { merge: true });
+
+        compressedAvatarBlob = null;
+        alert("✅ Profil Artis, Foto 500x500, dan Informasi Legal berhasil disimpan secara permanen!");
         toggleEditArtistProfile(false);
     } catch (e) {
         alert("Gagal menyimpan profil: " + e.message);
+    } finally {
+        if (btnSave) {
+            btnSave.disabled = false;
+            btnSave.innerText = "Simpan Perubahan";
+        }
+        if (statusText) statusText.classList.add('hidden');
     }
 }
 
@@ -395,10 +523,8 @@ function showSection(id) {
         loadAdminPanel();
     }
 
-    // Sembunyikan semua section dashboard terlebih dahulu
     document.querySelectorAll('.dashboard').forEach(s => s.classList.add('hidden'));
 
-    // Jika membuka Rilis Saya ('library'), tampilkan juga Katalog Rilis Saya ('my-releases') di bawahnya
     const target = document.getElementById(id);
     if (target) target.classList.remove('hidden');
 
@@ -407,7 +533,6 @@ function showSection(id) {
         if (myReleases) myReleases.classList.remove('hidden');
     }
 
-    // Sembunyikan welcome banner saat berada di halaman Profil Artis agar fokus seperti SoundOn
     const welcomeBanner = document.getElementById('welcome-banner');
     if (welcomeBanner) {
         if (id === 'artist-profile') {
@@ -417,7 +542,6 @@ function showSection(id) {
         }
     }
 
-    // Tandai menu aktif di header bar
     document.querySelectorAll('.nav-user-links a').forEach(a => a.classList.remove('nav-active'));
     if (id === 'library' || id === 'my-releases') {
         document.getElementById('nav-btn-rilis')?.classList.add('nav-active');
@@ -658,10 +782,12 @@ function loadMyReleases(uid) {
 }
 
 // ==========================================
-// ADMIN PANEL LOGIC
+// ADMIN PANEL LOGIC (RILIS + DATABASE PROFIL ARTIS)
 // ==========================================
 function loadAdminPanel() {
     if (!isAdminUser(auth.currentUser)) return;
+    loadAdminArtistProfiles();
+
     const adminList = document.getElementById('admin-release-list');
     if(!adminList) return;
 
@@ -728,6 +854,63 @@ function loadAdminPanel() {
                     </div>
                 </div>`;
         });
+    });
+}
+
+function loadAdminArtistProfiles() {
+    if (!isAdminUser(auth.currentUser)) return;
+    const container = document.getElementById('admin-artist-profiles-list');
+    if (!container) return;
+
+    db.collection('users').onSnapshot(snap => {
+        let html = `<h3 style="margin-bottom: 14px; color: var(--primary);">Database Profil &amp; Legal Artis (${snap.size} Akun)</h3>`;
+        if (snap.empty) {
+            html += `<p style="color:#999;">Belum ada data pengguna.</p>`;
+            container.innerHTML = html;
+            return;
+        }
+
+        html += `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;">`;
+        snap.forEach(doc => {
+            const u = doc.data();
+            const uid = u.uid || doc.id;
+            const stageName = u.artistStageName || u.name || '-';
+            const avatar = u.customAvatarUrl || u.photoURL || 'https://via.placeholder.com/80';
+            const legalStatus = (u.legalName && u.idNumber)
+                ? `<span style="background:#14532d; color:#4ade80; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:700;">Legal Lengkap</span>`
+                : `<span style="background:#3f3f46; color:#d4d4d8; padding:2px 8px; border-radius:6px; font-size:10px;">Belum Lengkap</span>`;
+
+            html += `
+                <div style="background:#181818; border:1px solid #2a2a2a; border-radius:14px; padding:16px;">
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                        <a href="${avatar}" target="_blank" title="Buka Foto 500x500">
+                            <img src="${avatar}" style="width:54px; height:54px; border-radius:50%; object-fit:cover; border:1px solid #444;">
+                        </a>
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-weight:800; color:#fff; font-size:15px;">${stageName}</div>
+                            <div style="font-size:11px; color:#a0a0a0; overflow:hidden; text-overflow:ellipsis;">${u.email || '-'}</div>
+                            <div style="margin-top:4px;">${legalStatus}</div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:12px; color:#d4d4d8; line-height:1.65; border-top:1px solid #262626; padding-top:10px;">
+                        <div><strong>Telepon:</strong> ${u.phone || '-'}</div>
+                        <div><strong>Tgl Lahir:</strong> ${u.dob || '-'} | <strong>Wilayah:</strong> ${u.region || '-'}</div>
+                        <div><strong>TikTok:</strong> ${u.tiktok || '-'}</div>
+                        <div><strong>Nama Resmi:</strong> ${u.legalName || '-'}</div>
+                        <div><strong>Identitas:</strong> ${u.idType || 'KTP'} — <span style="color:#ff759f; font-weight:700;">${u.idNumber || '-'}</span></div>
+                        <div><strong>Saldo:</strong> <span style="color:#2ecc71; font-weight:700;">$${parseFloat(u.balance || 0).toFixed(2)}</span></div>
+                    </div>
+
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px solid #262626; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <span style="font-size:10px; color:#777; font-family:monospace; overflow:hidden; text-overflow:ellipsis;">${uid}</span>
+                        <button onclick="navigator.clipboard.writeText('${uid}'); alert('UID Artis dicopy!')" style="background:#262626; color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:10px; cursor:pointer; flex-shrink:0;">Copy UID</button>
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
     });
 }
 
