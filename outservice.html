@@ -143,11 +143,11 @@
         .services-hero h1 span { color: var(--primary); }
         .services-hero p { color: var(--text-muted); max-width: 720px; margin: 0 auto; font-size: 1.05rem; }
 
-        /* --- GRID LAYANAN UTAMA DENGAN ILUSTRASI HTML5 SVG --- */
+        /* --- GRID LAYANAN UTAMA: 3 KOLOM DI ATAS & 3 KOLOM DI BAWAH --- */
         .services-section { padding: 64px 0; }
         .services-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 28px;
         }
         .service-card {
@@ -226,7 +226,7 @@
             border: 1px solid #2a1820;
             border-radius: 24px;
             padding: 44px 36px;
-            margin-top: 24px;
+            margin-top: 48px;
         }
         .workflow-grid {
             display: grid;
@@ -279,9 +279,11 @@
             .mobile-only-links { display: block; }
             .dropdown-panel { width: 100%; right: -100%; border-left: none; }
             .dropdown-panel.open { right: 0; }
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
         }
-        @media (max-width: 600px) {
+        @media (max-width: 640px) {
             .services-hero h1 { font-size: 2.1rem; }
+            .services-grid { grid-template-columns: 1fr; }
             .workflow-banner { padding: 28px 20px; }
         }
     </style>
@@ -355,11 +357,11 @@
     </div>
 </section>
 
-<!-- GRID LAYANAN UTAMA -->
+<!-- GRID LAYANAN UTAMA (3 DI ATAS & 3 DI BAWAH) -->
 <main class="container services-section">
     <div class="services-grid">
 
-        <!-- LAYANAN 1: GLOBAL STREAMING (HTML5 SVG VECTOR) -->
+        <!-- BARIS ATAS 1: GLOBAL STREAMING -->
         <article class="service-card">
             <div class="svg-visual-box">
                 <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Global Streaming Network">
@@ -370,20 +372,16 @@
                         </radialGradient>
                     </defs>
                     <circle cx="180" cy="95" r="82" fill="url(#glow1)"/>
-                    <!-- Orbit Rings -->
                     <ellipse cx="180" cy="95" rx="125" ry="44" stroke="#2c2c2c" stroke-width="1.2" stroke-dasharray="4 4"/>
                     <ellipse cx="180" cy="95" rx="88" ry="68" stroke="#3a1623" stroke-width="1.4"/>
-                    <!-- Globe Wireframe -->
                     <circle cx="180" cy="95" r="46" fill="#141414" stroke="#ff0050" stroke-width="2"/>
                     <ellipse cx="180" cy="95" rx="22" ry="46" stroke="#ff0050" stroke-opacity="0.55" stroke-width="1.3"/>
                     <line x1="134" y1="95" x2="226" y2="95" stroke="#ff0050" stroke-opacity="0.55" stroke-width="1.3"/>
                     <line x1="142" y1="74" x2="218" y2="74" stroke="#ff0050" stroke-opacity="0.3" stroke-width="1"/>
                     <line x1="142" y1="116" x2="218" y2="116" stroke="#ff0050" stroke-opacity="0.3" stroke-width="1"/>
-                    <!-- Center Equalizer Icon -->
                     <rect x="169" y="86" width="4" height="18" rx="2" fill="#ffffff"/>
                     <rect x="178" y="79" width="4" height="32" rx="2" fill="#ff0050"/>
                     <rect x="187" y="84" width="4" height="22" rx="2" fill="#ffffff"/>
-                    <!-- DSP Nodes -->
                     <circle cx="72" cy="70" r="14" fill="#181818" stroke="#ff0050" stroke-width="1.8" class="svg-pulse"/>
                     <circle cx="72" cy="70" r="4" fill="#ff0050"/>
                     <circle cx="288" cy="66" r="14" fill="#181818" stroke="#ff0050" stroke-width="1.8" class="svg-pulse"/>
@@ -404,7 +402,7 @@
             </div>
         </article>
 
-        <!-- LAYANAN 2: ADVANCED ANALYTICS (HTML5 SVG VECTOR) -->
+        <!-- BARIS ATAS 2: ADVANCED ANALYTICS -->
         <article class="service-card">
             <div class="svg-visual-box">
                 <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Advanced Analytics Chart">
@@ -414,20 +412,16 @@
                             <stop offset="100%" stop-color="#ff0050" stop-opacity="0"/>
                         </linearGradient>
                     </defs>
-                    <!-- Dashboard Frame -->
                     <rect x="44" y="24" width="272" height="132" rx="14" fill="#141414" stroke="#2c2c2c" stroke-width="1.5"/>
-                    <!-- Grid Lines -->
                     <line x1="64" y1="56" x2="296" y2="56" stroke="#222222" stroke-width="1"/>
                     <line x1="64" y1="88" x2="296" y2="88" stroke="#222222" stroke-width="1"/>
                     <line x1="64" y1="120" x2="296" y2="120" stroke="#222222" stroke-width="1"/>
-                    <!-- Bar Columns -->
                     <rect x="76" y="102" width="14" height="34" rx="4" fill="#292929"/>
                     <rect x="114" y="88" width="14" height="48" rx="4" fill="#333333"/>
                     <rect x="152" y="94" width="14" height="42" rx="4" fill="#292929"/>
                     <rect x="190" y="70" width="14" height="66" rx="4" fill="#4a1527"/>
                     <rect x="228" y="58" width="14" height="78" rx="4" fill="#7a1637"/>
                     <rect x="266" y="42" width="14" height="94" rx="4" fill="#ff0050"/>
-                    <!-- Trend Line & Area -->
                     <path d="M83 98 L121 82 L159 88 L197 64 L235 52 L273 36 L273 136 L83 136 Z" fill="url(#areaGrad)"/>
                     <path d="M83 98 L121 82 L159 88 L197 64 L235 52 L273 36" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     <circle cx="273" cy="36" r="5" fill="#ff0050" stroke="#ffffff" stroke-width="2" class="svg-pulse"/>
@@ -443,16 +437,14 @@
             </div>
         </article>
 
-        <!-- LAYANAN 3: ROYALTY TRANSPARENCY (HTML5 SVG VECTOR) -->
+        <!-- BARIS ATAS 3: ROYALTY TRANSPARENCY -->
         <article class="service-card">
             <div class="svg-visual-box">
                 <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Royalty Transparency 80 20 Split">
-                    <!-- Ring Chart 80/20 -->
                     <circle cx="122" cy="92" r="46" stroke="#262626" stroke-width="12"/>
                     <circle cx="122" cy="92" r="46" stroke="#ff0050" stroke-width="12" stroke-dasharray="231 289" stroke-linecap="round" transform="rotate(-90 122 92)"/>
                     <text x="122" y="89" fill="#ffffff" font-size="17" font-weight="800" text-anchor="middle">80%</text>
                     <text x="122" y="104" fill="#a0a0a0" font-size="8.5" font-weight="700" text-anchor="middle">ARTIS</text>
-                    <!-- Financial Card Right -->
                     <rect x="190" y="42" width="124" height="100" rx="14" fill="#161616" stroke="#2e2e2e" stroke-width="1.5"/>
                     <text x="206" y="66" fill="#888888" font-size="9" font-weight="700">ROYALTI BERSIH</text>
                     <text x="206" y="92" fill="#2ecc71" font-size="20" font-weight="800">$80 / $100</text>
@@ -470,7 +462,7 @@
             </div>
         </article>
 
-        <!-- LAYANAN 4: COPYRIGHT PROTECTION (HTML5 SVG VECTOR) -->
+        <!-- BARIS BAWAH 1: COPYRIGHT PROTECTION -->
         <article class="service-card">
             <div class="svg-visual-box">
                 <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Copyright Protection Shield">
@@ -480,18 +472,14 @@
                             <stop offset="100%" stop-color="#141414" stop-opacity="0.95"/>
                         </linearGradient>
                     </defs>
-                    <!-- Audio Waveform Background -->
                     <line x1="60" y1="92" x2="115" y2="92" stroke="#333" stroke-width="2" stroke-linecap="round"/>
                     <line x1="76" y1="78" x2="76" y2="106" stroke="#ff0050" stroke-width="2.5" stroke-linecap="round"/>
                     <line x1="90" y1="68" x2="90" y2="116" stroke="#ff0050" stroke-width="2.5" stroke-linecap="round"/>
                     <line x1="104" y1="82" x2="104" y2="102" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
-
                     <line x1="245" y1="92" x2="300" y2="92" stroke="#333" stroke-width="2" stroke-linecap="round"/>
                     <line x1="256" y1="82" x2="256" y2="102" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
                     <line x1="270" y1="68" x2="270" y2="116" stroke="#ff0050" stroke-width="2.5" stroke-linecap="round"/>
                     <line x1="284" y1="78" x2="284" y2="106" stroke="#ff0050" stroke-width="2.5" stroke-linecap="round"/>
-
-                    <!-- Shield Emblem -->
                     <path d="M180 30 L232 50 V90 C232 122 209 144 180 154 C151 144 128 122 128 90 V50 L180 30 Z" fill="url(#shieldGrad)" stroke="#ff0050" stroke-width="2.2"/>
                     <path d="M163 92 L175 104 L199 78" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
                     <text x="180" y="174" fill="#888888" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">100% MASTER RIGHTS &amp; CONTENT ID</text>
@@ -503,6 +491,79 @@
                 <span>100% Master Rights</span>
                 <span>Content ID Ready</span>
                 <span>Artist Profile Lock</span>
+            </div>
+        </article>
+
+        <!-- BARIS BAWAH 2: SOCIAL MEDIA & SHORT-FORM MONETIZATION (BARU) -->
+        <article class="service-card">
+            <div class="svg-visual-box">
+                <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Social Media & Short-Form Video Monetization">
+                    <!-- Smartphone Vertical Frame -->
+                    <rect x="138" y="22" width="84" height="136" rx="16" fill="#161616" stroke="#ff0050" stroke-width="2"/>
+                    <rect x="168" y="29" width="24" height="4" rx="2" fill="#333333"/>
+                    <!-- Play Button & Vinyl Disc Inside Screen -->
+                    <circle cx="180" cy="84" r="24" fill="rgba(255,0,80,0.16)" stroke="#ff0050" stroke-width="1.5"/>
+                    <path d="M175 75 L191 84 L175 93 Z" fill="#ffffff"/>
+                    <!-- Sound Waves Left & Right -->
+                    <path d="M116 68 C108 78 108 94 116 104" stroke="#ff0050" stroke-width="2.2" stroke-linecap="round" class="svg-pulse"/>
+                    <path d="M104 58 C92 73 92 99 104 114" stroke="#555555" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M244 68 C252 78 252 94 244 104" stroke="#ff0050" stroke-width="2.2" stroke-linecap="round" class="svg-pulse"/>
+                    <path d="M256 58 C268 73 268 99 256 114" stroke="#555555" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Floating Viral & Dollar Badges -->
+                    <rect x="62" y="118" width="64" height="24" rx="12" fill="#181818" stroke="#2ecc71" stroke-width="1.4"/>
+                    <text x="94" y="133" fill="#2ecc71" font-size="9.5" font-weight="800" text-anchor="middle">+$$$ UGC</text>
+                    <rect x="234" y="42" width="66" height="24" rx="12" fill="#181818" stroke="#ff0050" stroke-width="1.4"/>
+                    <text x="267" y="57" fill="#ffffff" font-size="9" font-weight="800" text-anchor="middle">VIRAL CLIP</text>
+                    <!-- Bottom Progress Bar Inside Phone -->
+                    <rect x="152" y="134" width="56" height="4" rx="2" fill="#2b2b2b"/>
+                    <rect x="152" y="134" width="38" height="4" rx="2" fill="#ff0050"/>
+                    <text x="180" y="174" fill="#888888" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">TIKTOK, REELS &amp; SHORTS MONETIZATION</text>
+                </svg>
+            </div>
+            <h3>Social Media &amp; Viral Monetization</h3>
+            <p>Maksimalkan potensi viral lagu Anda di era video pendek. Kami mendistribusikan potongan <em>Official Sound</em> langsung ke pustaka audio <strong>TikTok, Instagram Reels, Facebook, dan YouTube Shorts</strong> sehingga setiap video kreator yang memakai lagu Anda menghasilkan royalti.</p>
+            <div class="service-tags">
+                <span>TikTok Sound Library</span>
+                <span>IG Reels &amp; Shorts</span>
+                <span>UGC Royalties</span>
+            </div>
+        </article>
+
+        <!-- BARIS BAWAH 3: LABEL & MULTI-ARTIST CATALOG MANAGEMENT (BARU) -->
+        <article class="service-card">
+            <div class="svg-visual-box">
+                <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Label and Multi-Artist Catalog Management">
+                    <!-- Top Master Label Hub -->
+                    <rect x="124" y="24" width="112" height="36" rx="10" fill="#1c0810" stroke="#ff0050" stroke-width="2"/>
+                    <text x="180" y="46" fill="#ffffff" font-size="10.5" font-weight="800" text-anchor="middle" letter-spacing="1">VANTONE LABEL HUB</text>
+                    <!-- Connector Lines -->
+                    <path d="M180 60 V78" stroke="#ff0050" stroke-width="1.8"/>
+                    <path d="M84 78 H276" stroke="#3a3a3a" stroke-width="1.8"/>
+                    <path d="M84 78 V96" stroke="#3a3a3a" stroke-width="1.8"/>
+                    <path d="M180 78 V96" stroke="#ff0050" stroke-width="1.8"/>
+                    <path d="M276 78 V96" stroke="#3a3a3a" stroke-width="1.8"/>
+                    <!-- 3 Artist / Release Nodes -->
+                    <rect x="46" y="96" width="76" height="54" rx="10" fill="#151515" stroke="#2c2c2c" stroke-width="1.4"/>
+                    <circle cx="84" cy="115" r="8" fill="#2a2a2a" stroke="#ff0050" stroke-width="1.4"/>
+                    <text x="84" y="137" fill="#cccccc" font-size="8.5" font-weight="700" text-anchor="middle">ISRC / UPC</text>
+
+                    <rect x="142" y="96" width="76" height="54" rx="10" fill="#181215" stroke="#ff0050" stroke-width="1.6"/>
+                    <circle cx="180" cy="115" r="8" fill="#ff0050"/>
+                    <text x="180" y="137" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle">MULTI-ARTIST</text>
+
+                    <rect x="238" y="96" width="76" height="54" rx="10" fill="#151515" stroke="#2c2c2c" stroke-width="1.4"/>
+                    <circle cx="276" cy="115" r="8" fill="#2a2a2a" stroke="#2ecc71" stroke-width="1.4"/>
+                    <text x="276" y="137" fill="#cccccc" font-size="8.5" font-weight="700" text-anchor="middle">PRIORITY QC</text>
+
+                    <text x="180" y="174" fill="#888888" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">WHITE-LABEL &amp; CATALOG INFRASTRUCTURE</text>
+                </svg>
+            </div>
+            <h3>Label &amp; Catalog Management</h3>
+            <p>Kelola seluruh katalog single, EP, maupun album dalam satu dashboard terpusat. Setiap rilisan otomatis dilengkapi kode <strong>ISRC dan UPC internasional gratis</strong>, penjadwalan tanggal rilis presisi, serta dukungan prioritas untuk label dan kolektif musik independen.</p>
+            <div class="service-tags">
+                <span>ISRC &amp; UPC Gratis</span>
+                <span>Custom Release Date</span>
+                <span>Priority Support</span>
             </div>
         </article>
 
