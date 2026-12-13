@@ -4,16 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Support - VanTone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
-            background-color: #0f0f11;
+            background-color: #000000;
             color: #ffffff;
             display: flex;
             justify-content: center;
@@ -23,22 +24,23 @@
         }
 
         .contact-container {
-            background-color: #18181c;
-            border: 1px solid #2a2a30;
-            border-radius: 12px;
-            padding: 40px;
+            background-color: #121215;
+            border: 1px solid #242429;
+            border-radius: 16px;
+            padding: 40px 32px;
             max-width: 500px;
             width: 100%;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
         }
 
         .contact-header {
-            margin-bottom: 25px;
+            margin-bottom: 26px;
             text-align: center;
         }
 
         .contact-header h2 {
             font-size: 24px;
+            font-weight: 800;
             color: #ffffff;
             margin-bottom: 8px;
         }
@@ -55,18 +57,18 @@
         .form-group label {
             display: block;
             font-size: 13px;
-            color: #ccc;
+            color: #d4d4d8;
             margin-bottom: 8px;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .form-group input,
         .form-group textarea {
             width: 100%;
             padding: 12px 14px;
-            background-color: #0f0f11;
-            border: 1px solid #33333c;
-            border-radius: 6px;
+            background-color: #09090b;
+            border: 1px solid #2e2e36;
+            border-radius: 8px;
             color: #fff;
             font-size: 14px;
             transition: border-color 0.2s ease;
@@ -88,45 +90,128 @@
             padding: 14px;
             background-color: #ff0050;
             border: none;
-            border-radius: 6px;
+            border-radius: 50px;
             color: #ffffff;
-            font-weight: bold;
+            font-weight: 800;
             font-size: 14px;
             cursor: pointer;
             letter-spacing: 0.5px;
-            transition: background-color 0.2s ease, opacity 0.2s ease;
+            transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
         }
 
         .btn-submit:hover {
             background-color: #e00045;
+            transform: translateY(-1px);
         }
 
         .btn-submit:disabled {
             background-color: #555;
             cursor: not-allowed;
             opacity: 0.7;
+            transform: none;
         }
 
-        /* Status Alert Messages */
+        /* Status Alert Error Inline */
         .alert-message {
             padding: 12px 16px;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 13px;
             margin-bottom: 20px;
             display: none;
-            line-height: 1.4;
-        }
-
-        .alert-success {
-            background-color: rgba(40, 167, 69, 0.15);
-            border: 1px solid #28a745;
-            color: #28a745;
+            line-height: 1.5;
         }
 
         .alert-error {
             background-color: rgba(220, 53, 69, 0.15);
             border: 1px solid #dc3545;
-            color: #dc3545;
+            color: #ff6b7a;
+        }
+
+        /* --- FLOATING SUCCESS MODAL OVERLAY --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.86);
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: #141418;
+            border: 1px solid #22c55e;
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.28);
+            border-radius: 20px;
+            max-width: 420px;
+            width: 100%;
+            padding: 32px 26px;
+            text-align: center;
+            color: #ffffff;
+            animation: popIn 0.25s ease-out;
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.15);
+            border: 2px solid #22c55e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+        }
+
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #22c55e;
+        }
+
+        .modal-success-box {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            color: #4ade80;
+            font-size: 0.93rem;
+            line-height: 1.6;
+        }
+
+        .modal-countdown {
+            font-size: 0.85rem;
+            color: #a0a0ab;
+            margin-bottom: 22px;
+        }
+
+        .btn-dashboard-redirect {
+            display: block;
+            width: 100%;
+            background: #ff0050;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.92rem;
+            padding: 14px 20px;
+            border-radius: 50px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(255, 0, 80, 0.35);
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn-dashboard-redirect:hover {
+            background-color: #e00045;
+            transform: translateY(-1px);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
         }
     </style>
 </head>
@@ -138,7 +223,7 @@
             <p>Kirimkan pesan atau pertanyaan Anda di bawah ini.</p>
         </div>
 
-        <!-- Notifikasi Status Pengiriman -->
+        <!-- Notifikasi Error Inline -->
         <div id="status-message" class="alert-message"></div>
 
         <form id="contact-form">
@@ -166,6 +251,30 @@
         </form>
     </div>
 
+    <!-- MODAL POPUP SUKSES MELAYANG -->
+    <div id="ticketSuccessModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+
+            <h3 class="modal-title">Tiket Berhasil Dikirim!</h3>
+
+            <div class="modal-success-box">
+                Pesan berhasil dikirim! Ref Tiket: <strong id="modalTicketRef" style="color: #ffffff;">#000000</strong>.<br>
+                Cek inbox email Anda untuk konfirmasi.
+            </div>
+
+            <p class="modal-countdown">
+                Otomatis beralih ke Dashboard dalam <strong id="redirectCountdown" style="color: #ffffff;">5</strong> detik...
+            </p>
+
+            <a href="index.html" class="btn-dashboard-redirect">KEMBALI KE DASHBOARD</a>
+        </div>
+    </div>
+
     <script>
         const form = document.getElementById("contact-form");
         const statusMessage = document.getElementById("status-message");
@@ -173,6 +282,27 @@
 
         // Cloudflare Worker Endpoint
         const WORKER_URL = "https://contact-forum.samsungsultra665.workers.dev";
+
+        function showSuccessAndRedirect(ticketId) {
+            const modal = document.getElementById("ticketSuccessModal");
+            const refEl = document.getElementById("modalTicketRef");
+            const countEl = document.getElementById("redirectCountdown");
+
+            if (refEl) refEl.textContent = `#${ticketId}`;
+            if (modal) modal.style.display = "flex";
+
+            let seconds = 5;
+            if (countEl) countEl.textContent = seconds;
+
+            const timer = setInterval(() => {
+                seconds--;
+                if (countEl) countEl.textContent = seconds;
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    window.location.href = "index.html";
+                }
+            }, 1000);
+        }
 
         form.addEventListener("submit", async function(event) {
             event.preventDefault();
@@ -202,10 +332,8 @@
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    statusMessage.className = "alert-message alert-success";
-                    statusMessage.innerHTML = `Pesan berhasil dikirim! Ref Tiket: <strong>#${result.ticketId}</strong>.<br>Cek inbox email Anda untuk konfirmasi.`;
-                    statusMessage.style.display = "block";
                     form.reset();
+                    showSuccessAndRedirect(result.ticketId);
                 } else {
                     throw new Error(result.error || "Gagal mengirim pesan.");
                 }
