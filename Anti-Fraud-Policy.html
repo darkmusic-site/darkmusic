@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXFQE2LLMY"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXFQE2LLMY');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Fraud Policy | VanTone Musik</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- PALET WARNA & CORE STYLE BAWAAN VANTONE --- */
+        :root { 
+            --primary: #ff0050; 
+            --dark: #000000; 
+            --gray: #0d0d0d; 
+            --card-bg: #121212;
+            --border-color: #222222;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body { 
+            background-color: var(--dark); 
+            color: var(--text-main); 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            padding-top: 70px; 
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        
+        /* --- NAVIGATION BAR GLOBAL --- */
+        .main-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 9999;
+        }
+        .nav-container {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .nav-logo { display: flex; align-items: center; text-decoration: none; gap: 8px; flex-shrink: 0; }
+        .nav-logo img { height: 32px; width: auto; }
+        .nav-logo span { color: white; font-weight: 800; font-size: 1.25rem; letter-spacing: 1px; }
+        
+        .nav-menu-desktop { display: flex; align-items: center; gap: 24px; }
+        .nav-menu-desktop a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: color 0.2s; }
+        .nav-menu-desktop a:hover { color: var(--primary); }
+
+        .btn-nav-login {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+        }
+        .btn-nav-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(255, 0, 80, 0.4);
+        }
+
+        .hamburger-toggle { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+        .hamburger-toggle .bar { width: 25px; height: 2px; background-color: white; transition: all 0.3s; }
+        .hamburger-toggle.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .hamburger-toggle.active .bar:nth-child(2) { opacity: 0; }
+        .hamburger-toggle.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+        /* PANEL DROPDOWN KANAN */
+        .dropdown-panel {
+            position: absolute;
+            top: 70px;
+            right: -320px;
+            width: 300px;
+            background-color: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 30px 24px;
+            box-shadow: -10px 10px 30px rgba(0,0,0,0.5);
+            transition: right 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            border-bottom-left-radius: 16px;
+        }
+        .dropdown-panel.open { right: 0; }
+        .dropdown-divider { border: none; border-top: 1px solid var(--border-color); margin: 5px 0; }
+        .dropdown-link, .dropdown-link-sub { color: var(--text-muted); text-decoration: none; display: block; }
+        .dropdown-link:hover, .dropdown-link-sub:hover { color: var(--primary); }
+        .dropdown-link { font-size: 1.1rem; font-weight: 600; padding: 6px 0; }
+        .dropdown-link-sub { font-size: 0.95rem; padding: 4px 0; }
+        .dropdown-socials p { font-size: 0.85rem; color: #555; font-weight: 600; margin-bottom: 10px; letter-spacing: 0.5px; }
+        .social-icons { display: flex; gap: 16px; }
+        .social-icons a { color: white; text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color 0.2s; }
+        .social-icons a:hover { color: var(--primary); }
+        .mobile-only-links { display: none; }
+
+        /* --- HERO HEADER LEGAL --- */
+        .legal-hero {
+            background: radial-gradient(circle at top right, #1f000b 0%, var(--dark) 65%);
+            padding: 72px 0 48px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .legal-badge {
+            display: inline-block;
+            background: rgba(255, 0, 80, 0.14);
+            color: var(--primary);
+            border: 1px solid rgba(255, 0, 80, 0.35);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .legal-hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 14px;
+        }
+        .legal-hero h1 span {
+            color: var(--primary);
+        }
+        .legal-hero p {
+            color: var(--text-muted);
+            max-width: 680px;
+            margin: 0 auto;
+            font-size: 1rem;
+        }
+
+        /* --- KONTEN KEBIJAKAN ANTI-FRAUD --- */
+        .legal-wrapper {
+            max-width: 900px;
+            margin: 48px auto 80px;
+        }
+        .policy-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        .policy-card h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .policy-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(255, 0, 80, 0.15);
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .policy-card p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+            margin-bottom: 14px;
+        }
+        .policy-card p:last-child {
+            margin-bottom: 0;
+        }
+        .policy-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .policy-list li {
+            position: relative;
+            padding-left: 22px;
+            color: #d4d4d8;
+            font-size: 0.95rem;
+        }
+        .policy-list li::before {
+            content: "•";
+            position: absolute;
+            left: 4px;
+            top: -1px;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+        .policy-list strong {
+            color: #ffffff;
+        }
+        .warning-banner {
+            background: linear-gradient(135deg, #1b060d 0%, #121212 100%);
+            border: 1px solid rgba(255, 0, 80, 0.35);
+            border-radius: 18px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+        }
+        .warning-banner h3 {
+            color: var(--primary);
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .warning-banner p {
+            color: #d4d4d8;
+            font-size: 0.92rem;
+        }
+
+        /* --- FOOTER MAIN AREA --- */
+        .footer-main { background: #000000; color: white; padding: 80px 0 30px; border-top: 1px solid var(--border-color); }
+        .footer-link { color: var(--text-muted); text-decoration: none; display: block; margin-bottom: 12px; font-size: 0.9rem; transition: color 0.2s; }
+        .footer-link:hover { color: var(--primary); }
+
+        @media (max-width: 992px) {
+            .nav-menu-desktop { display: none; }
+            .mobile-only-links { display: block; }
+            .dropdown-panel { width: 100%; right: -100%; border-left: none; }
+            .dropdown-panel.open { right: 0; }
+        }
+        @media (max-width: 600px) {
+            .legal-hero h1 { font-size: 2rem; }
+            .policy-card { padding: 22px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVIGATION HEADER GLOBAL -->
+<header class="main-navbar">
+    <div class="container nav-container">
+        <a href="index.html" class="nav-logo">
+            <img src="images/vantonelogo.png" alt="Vantone Musik Logo" onerror="this.src='vantonelogo.png';">
+            <span>VANTONE</span>
+        </a>
+
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <nav class="nav-menu-desktop">
+                <a href="index.html">Home</a>
+                <a href="what-is-vantone.html">What is VanTone</a>
+                <a href="about.html">About</a>
+                <a href="outservice.html">Our Services</a>
+                <a href="faq-vantone.html">FAQ</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="sell.html">Sell Your Music</a>
+            </nav>
+            <a href="index.html" class="btn-nav-login">Dashboard</a>
+            <button class="hamburger-toggle" id="hamburgerBtn" aria-label="Toggle Menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- DROPDOWN SLIDE PANEL -->
+    <div class="dropdown-panel" id="dropdownPanel">
+        <div class="dropdown-section mobile-only-links">
+            <a href="index.html" class="btn-nav-login" style="width: 100%; text-align: center; margin-bottom: 14px; padding: 12px;">Masuk Dashboard</a>
+            <a href="index.html" class="dropdown-link">Home</a>
+            <a href="what-is-vantone.html" class="dropdown-link">What is VanTone</a>
+            <a href="about.html" class="dropdown-link">About</a>
+            <a href="outservice.html" class="dropdown-link">Our Services</a>
+            <a href="faq-vantone.html" class="dropdown-link">FAQ</a>
+            <a href="pricing.html" class="dropdown-link">Pricing</a>
+            <hr class="dropdown-divider">
+        </div>
+        
+        <div class="dropdown-extra-links">
+            <a href="contact.html" class="dropdown-link-sub">Contact Us</a>
+            <a href="terms-of-service.html" class="dropdown-link-sub">Terms of Service</a>
+            <a href="privacy-policy.html" class="dropdown-link-sub">Privacy Policy</a>
+            <a href="Anti-Fraud-Policy.html" class="dropdown-link-sub" style="color: var(--primary); font-weight: 700;">Anti-Fraud Policy</a>
+        </div>
+        
+        <div class="dropdown-socials">
+            <p>FOLLOW OUR SOUND</p>
+            <div class="social-icons">
+                <a href="https://www.tiktok.com/@vantone_label" target="_blank">TikTok</a>
+                <a href="https://www.instagram.com/vantone.store" target="_blank">Instagram</a>
+                <a href="https://youtube.com/@vantone_store" target="_blank">YouTube</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="legal-hero">
+    <div class="container">
+        <span class="legal-badge">Kebijakan Keamanan &amp; Integritas Ekosistem</span>
+        <h1>Anti-Fraud <span>Policy</span></h1>
+        <p>Komitmen VanTone Musik dalam menjaga ekosistem distribusi digital yang bersih, adil, dan bebas dari manipulasi streaming maupun pelanggaran hak cipta di seluruh DSP global.</p>
+        <p style="margin-top: 12px; font-size: 0.82rem; color: #777;">Terakhir diperbarui: Desember 2026</p>
+    </div>
+</section>
+
+<!-- KONTEN UTAMA -->
+<main class="container legal-wrapper">
+    <div class="warning-banner">
+        <h3>Kebijakan Tanpa Toleransi (Zero-Tolerance Policy)</h3>
+        <p>VanTone Musik menerapkan kebijakan tanpa toleransi terhadap segala bentuk penipuan streaming (<em>artificial streaming</em>), manipulasi royalti, pencurian identitas artis, dan pelanggaran hak cipta. Setiap akun yang terbukti melanggar akan dikenakan pembekuan saldo royalti, penurunan katalog (<em>take down</em>), hingga pemutusan akun secara permanen.</p>
+    </div>
+
+    <div class="policy-card">
+        <h2><span class="policy-num">1</span> Manipulasi Streaming &amp; Aktivitas Buatan (Artificial Streaming)</h2>
+        <p>Artis, label, maupun pihak ketiga yang bekerja sama dengan pengguna dilarang keras melakukan tindakan apa pun yang bertujuan menaikkan jumlah pemutaran (<em>streams</em>), unduhan, atau interaksi secara tidak wajar di platform digital (Spotify, Apple Music, TikTok, YouTube Music, Deezer, dan DSP lainnya). Larangan ini mencakup:</p>
+        <ul class="policy-list">
+            <li><strong>Bot &amp; Perangkat Otomatis:</strong> Menggunakan skrip otomatis, <em>click farms</em>, emulator, VPN massal, atau perangkat lunak pemutar berulang untuk menghasilkan pemutaran palsu.</li>
+            <li><strong>Layanan Jual-Beli Streams &amp; Playlist Berbayar:</strong> Membeli paket penambah jumlah pendengar, pengikut, atau penempatan pada daftar putar (<em>botted playlists</em>) yang menjamin jumlah streaming tertentu.</li>
+            <li><strong>Manipulasi Durasi Trek:</strong> Mengunggah rekaman keheningan (<em>silence tracks</em>), derau putih (<em>white noise</em>), atau potongan audio pendek berdurasi 30–35 detik semata-mata untuk memicu penghitungan royalti secara berulang.</li>
+        </ul>
+    </div>
+
+    <div class="policy-card">
+        <h2><span class="policy-num">2</span> Pelanggaran Hak Cipta &amp; Kepemilikan Master</h2>
+        <p>Setiap karya yang diajukan melalui VanTone Musik wajib memiliki kejelasan hukum dan lisensi yang sah. Pengguna dilarang keras mendistribusikan konten berikut:</p>
+        <ul class="policy-list">
+            <li><strong>Rekaman Tanpa Izin:</strong> Mengunggah ulang lagu, instrumental, beat, atau vokal milik artis lain tanpa izin tertulis maupun lisensi resmi dari pemegang hak cipta asli.</li>
+            <li><strong>Remix &amp; Cover Tanpa Lisensi:</strong> Mengajukan versi remix, mashup, sped-up, atau slowed-reverb dari lagu komersial berhak cipta tanpa memperoleh persetujuan resmi dari pemilik rekaman master dan penerbit (<em>publisher</em>).</li>
+            <li><strong>Penyalahgunaan YouTube Content ID:</strong> Mendaftarkan audio bebas royalti (<em>royalty-free loops</em>), efek suara umum, rekaman domain publik, atau karya orang lain ke dalam sistem Content ID dan monetisasi hak cipta.</li>
+        </ul>
+    </div>
+
+    <div class="policy-card">
+        <h2><span class="policy-num">3</span> Transparansi Konten AI &amp; Metadata</h2>
+        <p>VanTone Musik mendukung kreativitas teknologi modern dengan tetap mewajibkan kejujuran metadata sesuai pedoman mitra DSP internasional:</p>
+        <ul class="policy-list">
+            <li><strong>Deklarasi AI Wajib:</strong> Apabila artwork cover atau komponen audio/vokal dihasilkan menggunakan kecerdasan buatan (AI), pengguna wajib menandai opsi deklarasi AI pada formulir rilis.</li>
+            <li><strong>Larangan Peniruan Identitas (Impersonation):</strong> Dilarang menggunakan nama panggung, foto, atau metadata yang menyerupai artis terkenal untuk mengecoh algoritma maupun pendengar (<em>metadata spoofing / keyword stuffing</em>).</li>
+            <li><strong>Keaslian Dokumen Identitas:</strong> Data nama resmi, nomor telepon, dan identitas legal (KTP/SIM/Paspor) pada Profil Artis harus akurat dan milik pemegang akun yang sah.</li>
+        </ul>
+    </div>
+
+    <div class="policy-card">
+        <h2><span class="policy-num">4</span> Sanksi, Pemotongan Denda DSP &amp; Pembekuan Royalti</h2>
+        <p>Apabila sistem pemantauan internal VanTone atau mitra DSP mendeteksi adanya indikasi pelanggaran pada rilis maupun akun Anda, VanTone berhak mengambil tindakan berikut tanpa pemberitahuan sebelumnya:</p>
+        <ul class="policy-list">
+            <li><strong>Penurunan Rilis (Take Down):</strong> Menghapus sebagian atau seluruh katalog lagu yang terindikasi melakukan pelanggaran dari seluruh toko digital global.</li>
+            <li><strong>Penahanan &amp; Pembatalan Royalti:</strong> Membekukan saldo pendapatan yang berasal dari aktivitas penipuan atau pelanggaran hak cipta, serta mengembalikannya kepada mitra DSP yang berwenang.</li>
+            <li><strong>Pemotongan Biaya Denda Mitra:</strong> Apabila mitra DSP mengenakan biaya penalti atau denda administratif akibat aktivitas manipulasi streaming pada rilis pengguna, VanTone berhak memotong nominal denda tersebut langsung dari saldo akun pengguna.</li>
+            <li><strong>Pemblokiran Permanen:</strong> Menutup akses akun pengguna secara permanen dari ekosistem VanTone Musik dan memasukkan identitas terkait ke dalam daftar hitam distribusi.</li>
+        </ul>
+    </div>
+
+    <div class="policy-card">
+        <h2><span class="policy-num">5</span> Prosedur Banding &amp; Pelaporan Pelanggaran</h2>
+        <p>Jika Anda merasa penurunan rilis atau pembekuan akun terjadi akibat kekeliruan sistem dan Anda memiliki bukti sah (seperti kontrak kepemilikan master, lisensi beat eksklusif, atau bukti promosi organik resmi), Anda dapat mengajukan banding dalam waktu maksimal <strong>14 hari kalender</strong> sejak pemberitahuan diterima.</p>
+        <p>Untuk pengajuan banding maupun pelaporan pelanggaran hak cipta oleh pihak lain, silakan hubungi tim kepatuhan kami melalui halaman <a href="contact.html" style="color: var(--primary); font-weight: 700; text-decoration: none;">Contact Support</a> atau email resmi <strong>admin.vantone@gmail.com</strong> dengan menyertakan UID Akun, Judul Rilis, dan dokumen pendukung.</p>
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer-main">
+    <div class="container">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 5px;">
+            <div>
+                <h3 style="margin-bottom: 15px; font-weight: 800;">VANTONE MUSIK</h3>
+                <p style="color:var(--text-muted); font-size:12px; line-height: 1.6;">Solusi terpercaya untuk kemitraan white-label penyiaran lagu digital independen ke 150+ global streaming platforms.</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px; font-weight: 800;">Navigasi Menu</h4>
+                <a href="index.html" class="footer-link">Home</a>
+                <a href="what-is-vantone.html" class="footer-link">What is VanTone</a>
+                <a href="about.html" class="footer-link">About Us</a>
+                <a href="outservice.html" class="footer-link">Our Services</a>
+                <a href="pricing.html" class="footer-link">Pricing Plans</a>
+                <a href="sell.html" class="footer-link">Sell Your Music</a>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px; font-weight: 800;">Kebijakan Hukum</h4>
+                <a href="privacy-policy.html" class="footer-link">Privacy Policy</a>
+                <a href="terms-of-service.html" class="footer-link">Terms &amp; Service</a>
+                <a href="Anti-Fraud-Policy.html" class="footer-link" style="color: var(--primary);">Anti-Fraud Policy</a>
+                <a href="contact.html" class="footer-link">Contact Support</a>
+            </div>
+        </div>
+        <hr style="border-color:var(--border-color); margin: 30px 0 20px;">
+        <p style="text-align:center; color:#555; font-size:12px;">&copy; 2026 VanTone Musik. All rights reserved. White-Label Distribution Network.</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const dropdownPanel = document.getElementById('dropdownPanel');
+        
+        if (hamburgerBtn && dropdownPanel) {
+            hamburgerBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hamburgerBtn.classList.toggle('active');
+                dropdownPanel.classList.toggle('open');
+            });
+            document.addEventListener('click', (e) => {
+                if (!dropdownPanel.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+                    hamburgerBtn.classList.remove('active');
+                    dropdownPanel.classList.remove('open');
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>
