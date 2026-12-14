@@ -20,6 +20,28 @@ function isAdminUser(user) {
 }
 
 // ==========================================
+// HELPER CEK TANGGAL RILIS (AUTO APPROVE -> LIVE)
+// ==========================================
+function getTodayDateString() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function resolveEffectiveReleaseStatus(releaseData) {
+    const rawStatus = (releaseData.status || 'Review').trim();
+    if (rawStatus.toLowerCase() === 'approve' && releaseData.releaseDate) {
+        const todayStr = getTodayDateString();
+        if (releaseData.releaseDate <= todayStr) {
+            return 'Live';
+        }
+    }
+    return rawStatus;
+}
+
+// ==========================================
 // MONITOR STATUS LOGIN
 // ==========================================
 auth.onAuthStateChanged(user => {
@@ -37,13 +59,11 @@ auth.onAuthStateChanged(user => {
         document.getElementById('user-photo').src = user.photoURL;
         document.getElementById('user-name-display').innerText = user.displayName;
 
-        // Isi info pengaturan akun
         const elSetEmail = document.getElementById('settings-account-email');
         const elSetUid = document.getElementById('settings-account-uid');
         if (elSetEmail) elSetEmail.innerText = user.email || '-';
         if (elSetUid) elSetUid.innerText = user.uid;
 
-        // OTOMATIS TAMBAH DETAIL DATA USER TANPA MENGHAPUS SALDO ATAU FOTO CUSTOM
         db.collection('users').doc(user.uid).set({
             uid: user.uid,
             name: user.displayName,
@@ -441,6 +461,7 @@ async function requestWithdraw() {
             elName.value = "";
             elEmail.value = "";
             showSection('earnings-history');
+            switchAnalyticsTab('revenue');
         } catch (e) { 
             console.error("Firebase Error:", e);
             alert("Gagal memproses penarikan: " + e.message); 
@@ -524,6 +545,7 @@ function showSection(id) {
         document.getElementById('nav-btn-rilis')?.classList.add('nav-active');
     } else if (id === 'earnings-history') {
         document.getElementById('nav-btn-analitik')?.classList.add('nav-active');
+        refreshAnalyticsViews();
     } else if (id === 'withdraw') {
         document.getElementById('nav-btn-penghasilan')?.classList.add('nav-active');
     } else if (id === 'admin-panel') {
@@ -546,7 +568,7 @@ function hideUploadForm() {
 }
 
 // ==========================================
-// RILIS & TABEL DENGAN PAGINASI 10 LAGU PER HALAMAN (< 10/100 >)
+// RILIS & TABEL DENGAN PAGINASI 10 LAGU + AUTO APPROVE -> LIVE
 // ==========================================
 const CLOUDINARY_CLOUD_NAME = "dqb0x46ny";
 const CLOUDINARY_UPLOAD_PRESET = "Vantone_preset"; 
@@ -708,22 +730,29 @@ function loadMyReleases(uid) {
         snap.forEach(doc => {
             const d = doc.data();
             const docId = doc.id;
-            const statusLagu = d.status ? d.status.toLowerCase() : 'review';
+            const effectiveStatus = resolveEffectiveReleaseStatus(d);
+            const statusLagu = effectiveStatus.toLowerCase();
+
+            // Sinkronisasi otomatis ke Firestore jika tanggal rilis sudah tiba
+            if ((d.status || '').toLowerCase() === 'approve' && effectiveStatus === 'Live') {
+                db.collection('releases').doc(docId).update({ status: 'Live' });
+            }
 
             if (d.isNewStatus === true) {
                 db.collection('releases').doc(docId).update({ isNewStatus: false });
 
                 if (statusLagu === 'approve') {
-                    alert(`🎉 Horey.. lagu anda "${d.title}" berhasil di approve, dan akan live beberapa jam dan kami telah berusaha untuk mengirim lagu anda ke seluruh dunia!`);
+                    alert(`🎉 Horey.. lagu anda "${d.title}" berhasil di approve, dan akan otomatis Live pada tanggal rilis ${d.releaseDate || 'yang dijadwalkan'}!`);
+                } else if (statusLagu === 'live') {
+                    alert(`🎉 Selamat! Lagu Anda "${d.title}" kini sudah LIVE di seluruh platform musik dunia!`);
                 } else if (statusLagu === 'decline') {
                     alert(`⚠️ Perhatian: Maaf, pengajuan lagu Anda yang berjudul "${d.title}" ditolak oleh tim kurator VanTone Store.`);
                 }
             }
 
-            list.push({ id: docId, ...d });
+            list.push({ id: docId, ...d, effectiveStatus });
         });
 
-        // Urutkan dari yang terbaru diunggah
         list.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
         allUserReleases = list;
 
@@ -767,19 +796,30 @@ function renderReleasesPage() {
 
     pageItems.forEach(d => {
         const docId = d.id;
-        const statusLagu = d.status ? d.status.toLowerCase() : 'review';
+        const statusDisplay = d.effectiveStatus || d.status || 'Review';
+        const statusLagu = statusDisplay.toLowerCase();
         const thumbUrl = d.artworkLink || 'https://via.placeholder.com/44?text=♪';
 
         let dotClass = "dot-review"; 
-        if (statusLagu === 'live' || statusLagu === 'approve') dotClass = "dot-live"; 
-        if (statusLagu === 'decline') dotClass = "dot-decline"; 
+        let statusBadgeHTML = `<span class="status-dot ${dotClass}"></span><span style="font-size:12px; text-transform: capitalize;">${statusDisplay}</span>`;
+
+        if (statusLagu === 'live') {
+            dotClass = "dot-live";
+            statusBadgeHTML = `<span style="background:rgba(34,197,94,0.16); border:1px solid #22c55e; color:#4ade80; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:800;">● Live</span>`;
+        } else if (statusLagu === 'approve') {
+            dotClass = "dot-live";
+            statusBadgeHTML = `<span style="background:rgba(34,197,94,0.16); border:1px solid #22c55e; color:#4ade80; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:800;">✓ Approve (Live ${d.releaseDate || ''})</span>`;
+        } else if (statusLagu === 'decline') {
+            dotClass = "dot-decline";
+            statusBadgeHTML = `<span class="status-dot ${dotClass}"></span><span style="font-size:12px; color:#f87171; font-weight:700;">Decline</span>`;
+        }
 
         const aiBadge = (d.aiAudio || d.aiCover)
             ? `<span style="background:#262626; color:#ff759f; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px;">AI Tag</span>`
             : "";
 
         let actionHTML = "-";
-        if (statusLagu === 'live') {
+        if (statusLagu === 'live' || statusLagu === 'approve') {
             actionHTML = `
                 <button onclick="lihatMetadataArtis('${docId}')" style="background:#e2e8f0; color:#1e293b; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:700;">
                     📄 Lihat Data
@@ -807,15 +847,11 @@ function renderReleasesPage() {
                 </td>
                 <td style="color:#aaa; font-weight:600;">1</td>
                 <td style="white-space:nowrap;">${d.releaseDate || "-"}</td>
-                <td style="white-space:nowrap;">
-                    <span class="status-dot ${dotClass}"></span>
-                    <span style="font-size:12px; text-transform: capitalize;">${d.status}</span>
-                </td>
+                <td style="white-space:nowrap;">${statusBadgeHTML}</td>
                 <td>${actionHTML}</td>
             </tr>`;
     });
 
-    // Tampilkan tombol kecil paginasi (< 10/100 >) jika lagu sudah mencapai lebih dari 10 lagu
     if (totalItems > RELEASES_PER_PAGE && paginationBar) {
         paginationBar.classList.remove('hidden');
         const totalPages = Math.ceil(totalItems / RELEASES_PER_PAGE);
@@ -829,136 +865,311 @@ function renderReleasesPage() {
 }
 
 // ==========================================
-// ADMIN PANEL LOGIC (RILIS + DATABASE PROFIL ARTIS)
+// ADMIN PANEL TERPADU (KLIK ARTIS -> RILIS ARTIS + INPUT ANALITIK CEPAT)
 // ==========================================
+let adminAllUsers = [];
+let adminAllReleases = [];
+let adminSelectedArtistUid = null;
+let adminArtistSearchQuery = "";
+
 function loadAdminPanel() {
     if (!isAdminUser(auth.currentUser)) return;
-    loadAdminArtistProfiles();
 
-    const adminList = document.getElementById('admin-release-list');
-    if(!adminList) return;
+    db.collection('users').onSnapshot(snap => {
+        let users = [];
+        snap.forEach(doc => {
+            const u = doc.data();
+            users.push({ uid: u.uid || doc.id, ...u });
+        });
+        adminAllUsers = users;
+        populateAdminArtistDropdowns();
+        renderAdminArtistCards();
+    });
 
     db.collection('releases').orderBy('timestamp', 'desc').onSnapshot(snap => {
-        adminList.innerHTML = "<h3 style='margin: 20px 0 15px;'>Daftar Rilis Masuk</h3>";
-        
-        if(snap.empty) {
-            adminList.innerHTML += "<p style='color:#999;'>Tidak ada rilis masuk.</p>";
-            return;
-        }
-
+        let releases = [];
         snap.forEach(doc => {
             const d = doc.data();
-            const linkAudio = d.audioLink || d.driveLink || "#";
-            const linkArtwork = d.artworkLink || "https://via.placeholder.com/150?text=No+Artwork";
-            const safeLyrics = d.lyrics ? d.lyrics.replace(/</g, "&lt;").replace(/>/g, "&gt;") : "";
-
-            adminList.innerHTML += `
-                <div class="card-light" style="border-bottom:1px solid #eee; padding:20px; background: #fff; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-                    <p style="margin:0"><strong>${d.title}</strong> - ${d.artist}</p>
-                    
-                    <p style="font-size:12px; color:#475569; margin: 6px 0; font-weight: 600;">
-                        🌐 Bahasa Judul: <span style="color:#0f172a;">${d.titleLanguage || '-'}</span> | 🗣️ Bahasa Lirik: <span style="color:#0f172a;">${d.lyricsLanguage || '-'}</span> | 🔞 Explicit: <span style="color:#0f172a;">${d.explicitContent || 'No'}</span>
-                    </p>
-
-                    <p style="font-size:12px; color:#475569; margin: 6px 0; font-weight: 600;">
-                        🎤 Role: <span style="color:#ff0050;">${d.performerRole || 'Vocals'}</span> | ✍️ Penulis: <span style="color:#ff0050;">${d.writer || '-'}</span> | 🎛️ Produser: <span style="color:#ff0050;">${d.producer || '-'}</span>
-                    </p>
-
-                    <p style="font-size:12px; color:#475569; margin: 6px 0; font-weight: 600;">
-                        🤖 AI Cover: <span style="color:${d.aiCover ? '#ff0050' : '#16a34a'};">${d.aiCover ? 'YES' : 'NO'}</span> | 🤖 AI Audio/Vocals: <span style="color:${d.aiAudio ? '#ff0050' : '#16a34a'};">${d.aiAudio ? 'YES' : 'NO'}</span>
-                    </p>
-                    
-                    <p style="font-size:12px; color:#666; margin: 2px 0;">User: ${d.email} | Genre: ${d.genre || '-'} | Rilis: ${d.releaseDate || '-'}</p>
-                    
-                    ${safeLyrics ? `
-                    <details style="margin: 8px 0; font-size: 12px;">
-                        <summary style="cursor:pointer; font-weight:700; color:#ff0050;">📜 Lihat Lirik Lagu</summary>
-                        <pre style="white-space:pre-wrap; background:#f1f5f9; color:#0f172a; padding:10px; border-radius:6px; margin-top:6px; font-family:inherit;">${safeLyrics}</pre>
-                    </details>` : ''}
-
-                    <div style="background:#f5f5f5; padding:8px; border-radius:6px; margin: 10px 0;">
-                        <span style="font-size:11px; color:#555;">UID Artis: <strong>${d.uid}</strong></span>
-                        <button onclick="navigator.clipboard.writeText('${d.uid}'); alert('UID dicopy!')" style="font-size:9px; margin-left:5px; cursor:pointer;">Copy</button>
-                    </div>
-
-                    <div style="margin: 15px 0; background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #eaeaea;">
-                        <p style="font-size:11px; margin: 0 0 5px; color: #555; font-weight: bold;">🎨 Artwork Cover (Klik untuk Perbesar):</p>
-                        <a href="${linkArtwork}" target="_blank" style="display: inline-block; margin-bottom: 12px;">
-                            <img src="${linkArtwork}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; display: block;" alt="Artwork Admin">
-                        </a>
-                        
-                        <p style="font-size:11px; margin: 0 0 5px; color: #555; font-weight: bold;">🎵 Audio Pemutar (Format: MP3):</p>
-                        <audio controls style="width: 100%; max-width: 280px; height: 32px; display: block;">
-                            <source src="${linkAudio}" type="audio/mpeg">
-                        </audio>
-                    </div>
-                    
-                    <div class="admin-controls" style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-                        <button style="background:#4CAF50; color:white; border:none; padding:8px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="updateStatus('${doc.id}', 'Approve')">APPROVE</button>
-                        <button style="background:#2196F3; color:white; border:none; padding:8px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="updateStatus('${doc.id}', 'Live')">SET LIVE</button>
-                        <button style="background:#f44336; color:white; border:none; padding:8px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="updateStatus('${doc.id}', 'Decline')">DECLINE</button>
-                        <button style="background:#333; color:white; border:none; padding:8px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold;" onclick="updateStatus('${doc.id}', 'Take Down')">TAKE DOWN</button>
-                    </div>
-                </div>`;
+            const effectiveStatus = resolveEffectiveReleaseStatus(d);
+            if ((d.status || '').toLowerCase() === 'approve' && effectiveStatus === 'Live') {
+                db.collection('releases').doc(doc.id).update({ status: 'Live' });
+            }
+            releases.push({ id: doc.id, ...d, effectiveStatus });
         });
+        adminAllReleases = releases;
+        populateAdminArtistDropdowns();
+        onAdminAnalyticsArtistChange();
+        renderAdminArtistCards();
+        renderAdminFilteredReleases();
     });
 }
 
-function loadAdminArtistProfiles() {
+function populateAdminArtistDropdowns() {
+    const balSelect = document.getElementById('admin-balance-artist-select');
+    const anaSelect = document.getElementById('admin-analytics-artist-select');
+    if (!balSelect || !anaSelect) return;
+
+    const prevBal = balSelect.value;
+    const prevAna = anaSelect.value;
+
+    let optionsHtml = `<option value="">-- Pilih Nama Artis --</option>`;
+    adminAllUsers.forEach(u => {
+        const displayName = u.artistStageName || u.name || u.email || u.uid;
+        const releaseCount = adminAllReleases.filter(r => r.uid === u.uid).length;
+        optionsHtml += `<option value="${u.uid}">${displayName} (${releaseCount} Rilis) — ${u.email || ''}</option>`;
+    });
+
+    balSelect.innerHTML = optionsHtml;
+    anaSelect.innerHTML = optionsHtml;
+
+    if (prevBal) balSelect.value = prevBal;
+    if (prevAna) anaSelect.value = prevAna;
+}
+
+function onAdminAnalyticsArtistChange() {
+    const anaSelect = document.getElementById('admin-analytics-artist-select');
+    const uidInput = document.getElementById('admin-royalty-uid');
+    const songsBox = document.getElementById('admin-analytics-songs-box');
+    if (!anaSelect || !songsBox) return;
+
+    const selectedUid = anaSelect.value;
+    if (uidInput) uidInput.value = selectedUid;
+
+    if (!selectedUid) {
+        songsBox.innerHTML = `<p style="font-size: 12px; color: #777;">Pilih artis terlebih dahulu untuk memunculkan daftar lagunya...</p>`;
+        return;
+    }
+
+    const artistSongs = adminAllReleases.filter(r => r.uid === selectedUid);
+    if (artistSongs.length === 0) {
+        songsBox.innerHTML = `<p style="font-size: 12px; color: #f59e0b;">Artis ini belum memiliki lagu yang diunggah.</p>`;
+        return;
+    }
+
+    let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:6px; margin-bottom:6px; border-bottom:1px solid #26262e;">
+            <span style="font-size:11px; color:#aaa; font-weight:700;">Centang lagu yang ingin diisi analitiknya (${artistSongs.length} lagu):</span>
+            <button type="button" onclick="toggleAllAdminSongs()" style="background:#26262e; color:#ff759f; border:none; padding:3px 8px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">Pilih Semua</button>
+        </div>
+    `;
+
+    artistSongs.forEach((song, idx) => {
+        html += `
+            <label class="admin-song-check-item">
+                <input type="checkbox" class="admin-song-cb" value="${song.title}" data-genre="${song.genre || 'Pop'}" data-artist="${song.artist || ''}" ${idx === 0 ? 'checked' : ''}>
+                <span style="flex:1; font-weight:600;">${song.title}</span>
+                <span style="font-size:11px; color:#888;">${song.effectiveStatus || song.status}</span>
+            </label>
+        `;
+    });
+
+    songsBox.innerHTML = html;
+}
+
+function toggleAllAdminSongs() {
+    const cbs = document.querySelectorAll('.admin-song-cb');
+    const shouldCheck = Array.from(cbs).some(cb => !cb.checked);
+    cbs.forEach(cb => cb.checked = shouldCheck);
+}
+
+function selectAdminArtist(uid) {
+    if (adminSelectedArtistUid === uid) {
+        adminSelectedArtistUid = null;
+    } else {
+        adminSelectedArtistUid = uid;
+        // Sekaligus sinkronkan ke dropdown analitik & saldo agar admin praktis
+        const anaSelect = document.getElementById('admin-analytics-artist-select');
+        const balSelect = document.getElementById('admin-balance-artist-select');
+        const balUidInput = document.getElementById('admin-user-id');
+        if (anaSelect) {
+            anaSelect.value = uid;
+            onAdminAnalyticsArtistChange();
+        }
+        if (balSelect) balSelect.value = uid;
+        if (balUidInput) balUidInput.value = uid;
+    }
+    renderAdminArtistCards();
+    renderAdminFilteredReleases();
+    const releaseSection = document.getElementById('admin-release-list');
+    if (releaseSection && adminSelectedArtistUid) {
+        releaseSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function filterAdminArtists(query) {
+    adminArtistSearchQuery = (query || '').trim().toLowerCase();
+    renderAdminArtistCards();
+}
+
+function renderAdminArtistCards() {
     if (!isAdminUser(auth.currentUser)) return;
     const container = document.getElementById('admin-artist-profiles-list');
     if (!container) return;
 
-    db.collection('users').onSnapshot(snap => {
-        let html = `<h3 style="margin-bottom: 14px; color: var(--primary);">Database Profil &amp; Legal Artis (${snap.size} Akun)</h3>`;
-        if (snap.empty) {
-            html += `<p style="color:#999;">Belum ada data pengguna.</p>`;
-            container.innerHTML = html;
-            return;
-        }
+    const filteredUsers = adminAllUsers.filter(u => {
+        if (!adminArtistSearchQuery) return true;
+        const stageName = (u.artistStageName || u.name || '').toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        const uid = (u.uid || '').toLowerCase();
+        const artistSongs = adminAllReleases.filter(r => r.uid === u.uid).map(r => (r.title || '').toLowerCase()).join(' ');
+        return stageName.includes(adminArtistSearchQuery) || email.includes(adminArtistSearchQuery) || uid.includes(adminArtistSearchQuery) || artistSongs.includes(adminArtistSearchQuery);
+    });
 
-        html += `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;">`;
-        snap.forEach(doc => {
-            const u = doc.data();
-            const uid = u.uid || doc.id;
-            const stageName = u.artistStageName || u.name || '-';
-            const avatar = u.customAvatarUrl || u.photoURL || 'https://via.placeholder.com/80';
-            const legalStatus = (u.legalName && u.idNumber)
-                ? `<span style="background:#14532d; color:#4ade80; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:700;">Legal Lengkap</span>`
-                : `<span style="background:#3f3f46; color:#d4d4d8; padding:2px 8px; border-radius:6px; font-size:10px;">Belum Lengkap</span>`;
+    let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <div>
+                <h3 style="color: var(--primary); margin-bottom: 4px;">Database Profil &amp; Rilis Artis (${adminAllUsers.length} Akun)</h3>
+                <p style="font-size: 12px; color: var(--text-muted);">Klik kartu nama artis di bawah untuk langsung menampilkan urutan lagu rilisan khusus artis tersebut.</p>
+            </div>
+            <input type="text" value="${adminArtistSearchQuery}" oninput="filterAdminArtists(this.value)" placeholder="🔍 Cari nama artis, judul lagu, atau UID..." style="max-width: 280px; margin-bottom: 0;">
+        </div>
+    `;
 
-            html += `
-                <div style="background:#181818; border:1px solid #2a2a2a; border-radius:14px; padding:16px;">
-                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-                        <a href="${avatar}" target="_blank" title="Buka Foto 500x500">
-                            <img src="${avatar}" style="width:54px; height:54px; border-radius:50%; object-fit:cover; border:1px solid #444;">
-                        </a>
-                        <div style="min-width:0; flex:1;">
-                            <div style="font-weight:800; color:#fff; font-size:15px;">${stageName}</div>
-                            <div style="font-size:11px; color:#a0a0a0; overflow:hidden; text-overflow:ellipsis;">${u.email || '-'}</div>
-                            <div style="margin-top:4px;">${legalStatus}</div>
+    if (filteredUsers.length === 0) {
+        html += `<p style="color:#999;">Tidak ada akun artis yang cocok.</p>`;
+        container.innerHTML = html;
+        return;
+    }
+
+    html += `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;">`;
+    filteredUsers.forEach(u => {
+        const uid = u.uid;
+        const stageName = u.artistStageName || u.name || '-';
+        const avatar = u.customAvatarUrl || u.photoURL || 'https://via.placeholder.com/80';
+        const artistReleases = adminAllReleases.filter(r => r.uid === uid);
+        const isSelected = adminSelectedArtistUid === uid;
+
+        const legalStatus = (u.legalName && u.idNumber)
+            ? `<span style="background:#14532d; color:#4ade80; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:700;">Legal Lengkap</span>`
+            : `<span style="background:#3f3f46; color:#d4d4d8; padding:2px 8px; border-radius:6px; font-size:10px;">Belum Lengkap</span>`;
+
+        html += `
+            <div onclick="selectAdminArtist('${uid}')" class="admin-artist-card ${isSelected ? 'selected-artist' : ''}">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                    <img src="${avatar}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid #444; flex-shrink:0;">
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-weight:800; color:#fff; font-size:15px;">${stageName}</div>
+                        <div style="font-size:11px; color:#a0a0a0; overflow:hidden; text-overflow:ellipsis;">${u.email || '-'}</div>
+                        <div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                            ${legalStatus}
+                            <span style="background:rgba(255,0,80,0.16); color:#ff759f; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:800;">🎵 ${artistReleases.length} Rilis</span>
                         </div>
                     </div>
+                </div>
 
-                    <div style="font-size:12px; color:#d4d4d8; line-height:1.65; border-top:1px solid #262626; padding-top:10px;">
-                        <div><strong>Telepon:</strong> ${u.phone || '-'}</div>
-                        <div><strong>Tgl Lahir:</strong> ${u.dob || '-'} | <strong>Wilayah:</strong> ${u.region || '-'}</div>
-                        <div><strong>TikTok:</strong> ${u.tiktok || '-'}</div>
-                        <div><strong>Nama Resmi:</strong> ${u.legalName || '-'}</div>
-                        <div><strong>Identitas:</strong> ${u.idType || 'KTP'} — <span style="color:#ff759f; font-weight:700;">${u.idNumber || '-'}</span></div>
-                        <div><strong>Saldo:</strong> <span style="color:#2ecc71; font-weight:700;">$${parseFloat(u.balance || 0).toFixed(2)}</span></div>
+                <div style="font-size:12px; color:#d4d4d8; line-height:1.65; border-top:1px solid #262626; padding-top:10px;">
+                    <div><strong>Telepon:</strong> ${u.phone || '-'} | <strong>Wilayah:</strong> ${u.region || '-'}</div>
+                    <div><strong>Nama Resmi:</strong> ${u.legalName || '-'}</div>
+                    <div><strong>Identitas:</strong> ${u.idType || 'KTP'} — <span style="color:#ff759f; font-weight:700;">${u.idNumber || '-'}</span></div>
+                    <div><strong>Saldo:</strong> <span style="color:#2ecc71; font-weight:700;">$${parseFloat(u.balance || 0).toFixed(2)}</span></div>
+                </div>
+
+                <div style="margin-top:10px; padding-top:8px; border-top:1px solid #262626; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span style="font-size:10px; color:#777; font-family:monospace; overflow:hidden; text-overflow:ellipsis;">${uid}</span>
+                    <button type="button" onclick="event.stopPropagation(); navigator.clipboard.writeText('${uid}'); alert('UID Artis dicopy!')" style="background:#262626; color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:10px; cursor:pointer; flex-shrink:0;">Copy UID</button>
+                </div>
+            </div>
+        `;
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+}
+
+function renderAdminFilteredReleases() {
+    const adminList = document.getElementById('admin-release-list');
+    if (!adminList) return;
+
+    let releasesToShow = adminAllReleases;
+    let headerTitle = `Semua Rilis Masuk (${adminAllReleases.length} Lagu)`;
+    let resetBtnHtml = "";
+
+    if (adminSelectedArtistUid) {
+        const artistObj = adminAllUsers.find(u => u.uid === adminSelectedArtistUid);
+        const artistName = artistObj ? (artistObj.artistStageName || artistObj.name || artistObj.email) : adminSelectedArtistUid;
+        releasesToShow = adminAllReleases.filter(r => r.uid === adminSelectedArtistUid);
+        headerTitle = `Urutan Rilis Khusus: ${artistName} (${releasesToShow.length} Lagu)`;
+        resetBtnHtml = `<button type="button" onclick="selectAdminArtist('${adminSelectedArtistUid}')" style="background:#26262e; color:#fff; border:1px solid #3f3f46; padding:6px 14px; border-radius:50px; font-size:12px; font-weight:700; cursor:pointer;">Tampilkan Semua Rilis</button>`;
+    }
+
+    let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin: 22px 0 15px;">
+            <h3 style="color:#fff;">${headerTitle}</h3>
+            ${resetBtnHtml}
+        </div>
+    `;
+
+    if (releasesToShow.length === 0) {
+        html += `<div class="dash-card"><p style="color:#999;">Belum ada lagu yang dirilis oleh artis ini.</p></div>`;
+        adminList.innerHTML = html;
+        return;
+    }
+
+    releasesToShow.forEach((d, idx) => {
+        const linkAudio = d.audioLink || d.driveLink || "#";
+        const linkArtwork = d.artworkLink || "https://via.placeholder.com/150?text=No+Artwork";
+        const safeLyrics = d.lyrics ? d.lyrics.replace(/</g, "&lt;").replace(/>/g, "&gt;") : "";
+        const effStatus = d.effectiveStatus || d.status || 'Review';
+        const stLower = effStatus.toLowerCase();
+
+        let statusBadge = `<span style="background:#3f3f46; color:#fbbf24; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:800;">● ${effStatus}</span>`;
+        if (stLower === 'live') {
+            statusBadge = `<span style="background:rgba(34,197,94,0.18); border:1px solid #22c55e; color:#4ade80; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:800;">● LIVE</span>`;
+        } else if (stLower === 'approve') {
+            statusBadge = `<span style="background:rgba(34,197,94,0.18); border:1px solid #22c55e; color:#4ade80; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:800;">✓ APPROVED (Auto-Live ${d.releaseDate || '-'})</span>`;
+        } else if (stLower === 'decline') {
+            statusBadge = `<span style="background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#f87171; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:800;">✕ DECLINED</span>`;
+        }
+
+        html += `
+            <div class="dash-card" style="padding:20px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                    <div>
+                        <span style="color:var(--primary); font-weight:800; margin-right:6px;">#${idx + 1}</span>
+                        <strong style="font-size:1.05rem; color:#fff;">${d.title}</strong> — <span style="color:#d4d4d8;">${d.artist}</span>
                     </div>
+                    ${statusBadge}
+                </div>
+                
+                <p style="font-size:12px; color:#a0a0ab; margin: 6px 0;">
+                    🌐 Bahasa Judul: <strong style="color:#fff;">${d.titleLanguage || '-'}</strong> | 🗣️ Bahasa Lirik: <strong style="color:#fff;">${d.lyricsLanguage || '-'}</strong> | 🔞 Explicit: <strong style="color:#fff;">${d.explicitContent || 'No'}</strong>
+                </p>
 
-                    <div style="margin-top:10px; padding-top:8px; border-top:1px solid #262626; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                        <span style="font-size:10px; color:#777; font-family:monospace; overflow:hidden; text-overflow:ellipsis;">${uid}</span>
-                        <button onclick="navigator.clipboard.writeText('${uid}'); alert('UID Artis dicopy!')" style="background:#262626; color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:10px; cursor:pointer; flex-shrink:0;">Copy UID</button>
+                <p style="font-size:12px; color:#a0a0ab; margin: 6px 0;">
+                    🎤 Role: <span style="color:#ff759f;">${d.performerRole || 'Vocals'}</span> | ✍️ Penulis: <span style="color:#ff759f;">${d.writer || '-'}</span> | 🎛️ Produser: <span style="color:#ff759f;">${d.producer || '-'}</span>
+                </p>
+
+                <p style="font-size:12px; color:#a0a0ab; margin: 6px 0;">
+                    🤖 AI Cover: <strong style="color:${d.aiCover ? '#ff759f' : '#4ade80'};">${d.aiCover ? 'YES' : 'NO'}</strong> | 🤖 AI Audio: <strong style="color:${d.aiAudio ? '#ff759f' : '#4ade80'};">${d.aiAudio ? 'YES' : 'NO'}</strong> | 📅 Jadwal Rilis: <strong style="color:#fff;">${d.releaseDate || '-'}</strong>
+                </p>
+                
+                ${safeLyrics ? `
+                <details style="margin: 8px 0; font-size: 12px;">
+                    <summary style="cursor:pointer; font-weight:700; color:#ff759f;">📜 Lihat Lirik Lagu</summary>
+                    <pre style="white-space:pre-wrap; background:#1a1a20; color:#eaeaea; padding:10px; border-radius:8px; margin-top:6px; font-family:inherit;">${safeLyrics}</pre>
+                </details>` : ''}
+
+                <div style="margin: 14px 0; background: #18181d; padding: 14px; border-radius: 12px; border: 1px solid #282830; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                    <a href="${linkArtwork}" target="_blank" title="Klik untuk memperbesar cover">
+                        <img src="${linkArtwork}" style="width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid #333; display: block;" alt="Artwork Admin">
+                    </a>
+                    <div style="flex:1; min-width:210px;">
+                        <p style="font-size:11px; margin: 0 0 6px; color: #a0a0ab; font-weight: 700;">🎵 Audio Master:</p>
+                        <audio controls style="width: 100%; height: 34px; display: block;">
+                            <source src="${linkAudio}" type="audio/mpeg">
+                        </audio>
                     </div>
                 </div>
-            `;
-        });
-        html += `</div>`;
-        container.innerHTML = html;
+                
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px;">
+                    <button style="background:#22c55e; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800;" onclick="updateStatus('${d.id}', 'Approve')">✓ APPROVE (AUTO-LIVE)</button>
+                    <button style="background:#2563eb; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800;" onclick="updateStatus('${d.id}', 'Live')">SET LIVE SEKARANG</button>
+                    <button style="background:#ef4444; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800;" onclick="updateStatus('${d.id}', 'Decline')">DECLINE</button>
+                    <button style="background:#27272a; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800;" onclick="updateStatus('${d.id}', 'Take Down')">TAKE DOWN</button>
+                </div>
+            </div>`;
     });
+
+    adminList.innerHTML = html;
 }
 
 async function updateBalance() {
@@ -976,7 +1187,6 @@ async function updateBalance() {
         }, { merge: true });
         
         alert(`Berhasil! Saldo untuk UID ${uid} sekarang: $${amount}`);
-        document.getElementById('admin-user-id').value = "";
         document.getElementById('admin-amount').value = "";
     } catch (error) {
         alert("Gagal update saldo: " + error.message);
@@ -991,14 +1201,562 @@ async function updateStatus(id, newStatus) {
                 status: newStatus,
                 isNewStatus: true 
             });
-            alert("Status berhasil diperbarui!");
+            alert(`Status berhasil diperbarui menjadi ${newStatus}!`);
         } catch (e) {
             alert("Gagal memperbarui status.");
         }
     }
 }
 
-// Handler Dropdown & UI FAQ
+// ==========================================
+// LOGIKA INPUT ANALITIK & ROYALTI CEPAT (MULTI-LAGU + NEGARA + PLATFORM)
+// ==========================================
+async function submitRoyaltyAndAnalytics() {
+    if (!isAdminUser(auth.currentUser)) return alert("Akses ditolak.");
+
+    const uid = document.getElementById('admin-royalty-uid').value.trim();
+    const selectedSongNodes = Array.from(document.querySelectorAll('.admin-song-cb:checked'));
+    const platform = document.getElementById('admin-royalty-platform').value;
+    const country = document.getElementById('admin-royalty-country').value;
+    const streams = parseInt(document.getElementById('admin-royalty-streams').value) || 0;
+    const ugcCreations = parseInt(document.getElementById('admin-royalty-ugc-creations').value) || 0;
+    const ugcViews = parseInt(document.getElementById('admin-royalty-ugc-views').value) || 0;
+    const amount = parseFloat(document.getElementById('admin-royalty-amount').value) || 0;
+
+    if (!uid) {
+        return alert("⚠️ Pilih nama artis terlebih dahulu!");
+    }
+    if (selectedSongNodes.length === 0) {
+        return alert("⚠️ Centang minimal 1 lagu rilisan artis yang ingin diisi analitiknya!");
+    }
+    if (streams === 0 && ugcCreations === 0 && ugcViews === 0 && amount === 0) {
+        return alert("⚠️ Masukkan minimal salah satu angka (Streams, UGC Creations, UGC Views, atau Royalti)!");
+    }
+
+    try {
+        const batch = db.batch();
+        const todayStr = getTodayDateString();
+        let totalRoyaltyAdded = 0;
+
+        selectedSongNodes.forEach(cb => {
+            const title = cb.value;
+            const genre = cb.dataset.genre || 'Pop';
+            const artistName = cb.dataset.artist || '';
+            const docRef = db.collection('analytics').doc();
+
+            batch.set(docRef, {
+                uid,
+                artist: artistName,
+                title,
+                genre,
+                topPlatform: platform,
+                country,
+                streams,
+                ugcCreations,
+                ugcViews,
+                ugcLikes: Math.round(ugcViews * 0.046),
+                ugcShares: Math.round(ugcCreations * 0.35),
+                ugcComments: Math.round(ugcCreations * 0.53),
+                ugcFavourites: Math.round(ugcCreations * 0.016),
+                amount,
+                recordDate: todayStr,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            totalRoyaltyAdded += amount;
+        });
+
+        await batch.commit();
+
+        if (totalRoyaltyAdded > 0) {
+            const userRef = db.collection('users').doc(uid);
+            const userDoc = await userRef.get();
+            const currentBalance = userDoc.exists ? parseFloat(userDoc.data().balance || 0) : 0;
+
+            await userRef.set({
+                balance: currentBalance + totalRoyaltyAdded,
+                lastUpdate: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        }
+
+        alert(`✅ Berhasil memperbarui analitik untuk ${selectedSongNodes.length} lagu sekaligus! Data otomatis terakumulasi ke rentang 7 hari, 14 hari, 30 hari, hingga 1 tahun.`);
+
+        document.getElementById('admin-royalty-streams').value = "0";
+        document.getElementById('admin-royalty-ugc-creations').value = "0";
+        document.getElementById('admin-royalty-ugc-views').value = "0";
+        document.getElementById('admin-royalty-amount').value = "0";
+    } catch (e) {
+        alert("Gagal memproses analitik: " + e.message);
+    }
+}
+
+// ==========================================
+// LOGIKA ANALITIK USER: AKUMULASI TIME-SERIES (7D, 14D, 30D, 90D, 1Y)
+// ==========================================
+let allUserAnalyticsEntries = [];
+let dailyChartInstance = null;
+let ugcChartInstance = null;
+let currentUgcChartMetric = 'creations';
+
+function switchAnalyticsTab(tabName) {
+    ['daily', 'revenue', 'ugc'].forEach(t => {
+        document.getElementById(`analytics-view-${t}`)?.classList.add('hidden');
+        document.getElementById(`tab-btn-${t}`)?.classList.remove('active');
+    });
+    document.getElementById(`analytics-view-${tabName}`)?.classList.remove('hidden');
+    document.getElementById(`tab-btn-${tabName}`)?.classList.add('active');
+    refreshAnalyticsViews();
+}
+
+function setUgcChartMetric(metric) {
+    currentUgcChartMetric = metric;
+    ['creations', 'views', 'engagement'].forEach(m => {
+        const btn = document.getElementById(`ugc-metric-${m}`);
+        if (btn) {
+            btn.classList.toggle('active', m === metric);
+            const label = m === 'creations' ? 'Creations' : (m === 'views' ? 'Views' : 'Engagement*');
+            btn.innerText = m === metric ? `✓ ${label}` : label;
+        }
+    });
+    refreshAnalyticsViews();
+}
+
+function formatCompactNumber(num) {
+    const n = Number(num) || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return n.toLocaleString('id-ID');
+}
+
+function getEntryDateObj(entry) {
+    if (entry.timestamp && typeof entry.timestamp.toDate === 'function') {
+        return entry.timestamp.toDate();
+    }
+    if (entry.recordDate) {
+        return new Date(entry.recordDate + 'T12:00:00');
+    }
+    return new Date();
+}
+
+function filterEntriesByDays(entries, days) {
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - (days - 1));
+    return entries.filter(e => getEntryDateObj(e) >= cutoff);
+}
+
+function loadUserAnalytics(uid) {
+    db.collection('analytics').where('uid', '==', uid).onSnapshot(snap => {
+        let items = [];
+        snap.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+        items.sort((a, b) => getEntryDateObj(b) - getEntryDateObj(a));
+        allUserAnalyticsEntries = items;
+        refreshAnalyticsViews();
+    });
+}
+
+function refreshAnalyticsViews() {
+    renderDailyTrendsView();
+    renderRevenueOverviewView();
+    renderUgcTrendsView();
+}
+
+function renderDailyTrendsView() {
+    const daysEl = document.getElementById('daily-days-filter');
+    const days = daysEl ? parseInt(daysEl.value) || 7 : 7;
+    const filtered = filterEntriesByDays(allUserAnalyticsEntries, days);
+
+    const lastUpdatedEl = document.getElementById('daily-last-updated');
+    if (lastUpdatedEl) {
+        lastUpdatedEl.innerText = allUserAnalyticsEntries.length > 0
+            ? getEntryDateObj(allUserAnalyticsEntries[0]).toISOString().slice(0, 10)
+            : getTodayDateString();
+    }
+
+    let totalStreams = 0;
+    const channelTotals = {};
+    const trackTotals = {};
+    const countryTotals = {};
+
+    filtered.forEach(d => {
+        const s = parseInt(d.streams || 0);
+        const ch = d.topPlatform || 'Spotify';
+        const tr = d.title || 'Unknown Track';
+        const ar = d.artist || '';
+        const cn = d.country || 'Indonesia';
+
+        totalStreams += s;
+        channelTotals[ch] = (channelTotals[ch] || 0) + s;
+        if (!trackTotals[tr]) trackTotals[tr] = { streams: 0, artist: ar };
+        trackTotals[tr].streams += s;
+        countryTotals[cn] = (countryTotals[cn] || 0) + s;
+    });
+
+    const totalEl = document.getElementById('total-streams-display');
+    if (totalEl) totalEl.innerText = totalStreams.toLocaleString('id-ID');
+
+    // Channel Ranking
+    const chListEl = document.getElementById('channel-ranking-list');
+    if (chListEl) {
+        const sortedCh = Object.entries(channelTotals).sort((a, b) => b[1] - a[1]);
+        if (sortedCh.length === 0) {
+            chListEl.innerHTML = `<p style="color:#777; font-size:13px;">Belum ada data streams pada periode ${days} hari ini.</p>`;
+        } else {
+            chListEl.innerHTML = sortedCh.map(([name, val], i) => `
+                <div class="ranking-row-item">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span class="ranking-num">${i + 1}</span>
+                        <strong style="font-size:13px; color:#fff;">${name}</strong>
+                    </div>
+                    <strong style="font-size:13px; color:#ff759f;">${val.toLocaleString('id-ID')}</strong>
+                </div>
+            `).join('');
+        }
+    }
+
+    // Fan Favorite
+    const fanEl = document.getElementById('fan-favorite-list');
+    if (fanEl) {
+        const sortedTracks = Object.entries(trackTotals).sort((a, b) => b[1].streams - a[1].streams).slice(0, 5);
+        fanEl.innerHTML = sortedTracks.length === 0
+            ? `<p style="color:#777; font-size:13px;">Belum ada data lagu.</p>`
+            : sortedTracks.map(([title, info], i) => `
+                <div class="ranking-row-item">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span class="ranking-num">${i + 1}</span>
+                        <div>
+                            <div style="font-weight:700; font-size:13px; color:#fff;">${title}</div>
+                            <div style="font-size:11px; color:#888;">${info.artist}</div>
+                        </div>
+                    </div>
+                    <strong style="font-size:13px; color:#fff;">${info.streams.toLocaleString('id-ID')}</strong>
+                </div>
+            `).join('');
+    }
+
+    // Global Reach
+    const globalEl = document.getElementById('global-reach-list');
+    if (globalEl) {
+        const sortedCountries = Object.entries(countryTotals).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        globalEl.innerHTML = sortedCountries.length === 0
+            ? `<p style="color:#777; font-size:13px;">Belum ada data negara.</p>`
+            : sortedCountries.map(([country, val], i) => `
+                <div class="ranking-row-item">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span class="ranking-num">${i + 1}</span>
+                        <strong style="font-size:13px; color:#fff;">${country}</strong>
+                    </div>
+                    <strong style="font-size:13px; color:#fff;">${val.toLocaleString('id-ID')}</strong>
+                </div>
+            `).join('');
+    }
+
+    // Grafik Streams Over Time
+    const bucketCount = Math.min(days, 14);
+    const stepDays = Math.max(1, Math.ceil(days / bucketCount));
+    const labels = [];
+    const dataSeries = [];
+
+    for (let i = bucketCount - 1; i >= 0; i--) {
+        const endD = new Date();
+        endD.setHours(23, 59, 59, 999);
+        endD.setDate(endD.getDate() - (i * stepDays));
+
+        const startD = new Date(endD);
+        startD.setHours(0, 0, 0, 0);
+        startD.setDate(startD.getDate() - (stepDays - 1));
+
+        labels.push(`${String(endD.getMonth() + 1).padStart(2, '0')}-${String(endD.getDate()).padStart(2, '0')}`);
+
+        const sumBucket = filtered.reduce((acc, item) => {
+            const dt = getEntryDateObj(item);
+            return (dt >= startD && dt <= endD) ? acc + parseInt(item.streams || 0) : acc;
+        }, 0);
+        dataSeries.push(sumBucket);
+    }
+
+    const ctx = document.getElementById('analyticsChart');
+    if (ctx) {
+        if (dailyChartInstance) dailyChartInstance.destroy();
+        dailyChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Music Streams',
+                    data: dataSeries,
+                    borderColor: '#ff0050',
+                    backgroundColor: 'rgba(255, 0, 80, 0.16)',
+                    borderWidth: 3,
+                    pointRadius: 3,
+                    tension: 0.35,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { ticks: { color: '#888', maxRotation: 0 }, grid: { display: false } }
+                }
+            }
+        });
+    }
+}
+
+function renderRevenueOverviewView() {
+    const daysEl = document.getElementById('revenue-days-filter');
+    const days = daysEl ? parseInt(daysEl.value) || 30 : 30;
+    const filtered = filterEntriesByDays(allUserAnalyticsEntries, days);
+
+    const royaltyTable = document.getElementById('royalty-table-body');
+    const totalRevEl = document.getElementById('total-revenue-period-display');
+    let totalRev = 0;
+
+    if (royaltyTable) {
+        royaltyTable.innerHTML = "";
+        if (filtered.length === 0) {
+            royaltyTable.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:26px; color:#888;">Belum ada laporan pendapatan pada periode ${days} hari terakhir.</td></tr>`;
+        } else {
+            filtered.forEach(d => {
+                const amt = parseFloat(d.amount || 0);
+                totalRev += amt;
+                const dateLabel = getEntryDateObj(d).toLocaleDateString('id-ID');
+                const metricText = d.ugcCreations > 0
+                    ? `${parseInt(d.ugcCreations).toLocaleString('id-ID')} UGC`
+                    : `${parseInt(d.streams || 0).toLocaleString('id-ID')} Streams`;
+
+                royaltyTable.innerHTML += `
+                    <tr>
+                        <td style="font-size:12px; color:#aaa;">${dateLabel}</td>
+                        <td style="font-weight:700; color:#fff;">${d.title}</td>
+                        <td><span style="background:rgba(255,0,80,0.15); color:#ff759f; padding:3px 8px; border-radius:8px; font-size:11px; font-weight:700;">${d.topPlatform || 'Spotify'}</span> <span style="font-size:11px; color:#888;">(${d.country || 'Indonesia'})</span></td>
+                        <td style="font-weight:600;">${metricText}</td>
+                        <td style="font-weight:800; color:#2ecc71;">+$${amt.toFixed(2)}</td>
+                    </tr>`;
+            });
+        }
+    }
+
+    if (totalRevEl) totalRevEl.innerText = `$${totalRev.toFixed(2)}`;
+}
+
+function renderUgcTrendsView() {
+    const daysEl = document.getElementById('ugc-days-filter');
+    const channelEl = document.getElementById('ugc-channel-filter');
+    const days = daysEl ? parseInt(daysEl.value) || 7 : 7;
+    const channelFilter = channelEl ? channelEl.value : 'ALL';
+
+    let filtered = filterEntriesByDays(allUserAnalyticsEntries, days);
+    if (channelFilter !== 'ALL') {
+        filtered = filtered.filter(d => (d.topPlatform || '').toLowerCase() === channelFilter.toLowerCase());
+    }
+
+    let totalCreations = 0;
+    let totalViews = 0;
+    let totalLikes = 0;
+    let totalShares = 0;
+    let totalComments = 0;
+    let totalFavourites = 0;
+
+    const trackMap = {};
+    const artistMap = {};
+    const territoryMap = {};
+    const genreMap = {};
+
+    filtered.forEach(d => {
+        const cr = parseInt(d.ugcCreations || 0);
+        const vw = parseInt(d.ugcViews || 0);
+        const lk = parseInt(d.ugcLikes || Math.round(vw * 0.046));
+        const sh = parseInt(d.ugcShares || Math.round(cr * 0.35));
+        const cm = parseInt(d.ugcComments || Math.round(cr * 0.53));
+        const fv = parseInt(d.ugcFavourites || Math.round(cr * 0.016));
+
+        totalCreations += cr;
+        totalViews += vw;
+        totalLikes += lk;
+        totalShares += sh;
+        totalComments += cm;
+        totalFavourites += fv;
+
+        const title = d.title || 'Unknown Track';
+        const artist = d.artist || 'Artis VanTone';
+        const territory = d.country || 'Indonesia';
+        const genre = d.genre || 'Pop';
+
+        if (!trackMap[title]) trackMap[title] = { artist, creations: 0, views: 0, likes: 0, shares: 0, comments: 0 };
+        trackMap[title].creations += cr;
+        trackMap[title].views += vw;
+        trackMap[title].likes += lk;
+        trackMap[title].shares += sh;
+        trackMap[title].comments += cm;
+
+        artistMap[artist] = (artistMap[artist] || 0) + cr;
+        territoryMap[territory] = (territoryMap[territory] || 0) + cr;
+        genreMap[genre] = (genreMap[genre] || 0) + cr;
+    });
+
+    const sortedTracks = Object.entries(trackMap).sort((a, b) => b[1].creations - a[1].creations);
+    const sortedArtists = Object.entries(artistMap).sort((a, b) => b[1] - a[1]);
+    const sortedTerritories = Object.entries(territoryMap).sort((a, b) => b[1] - a[1]);
+    const sortedGenres = Object.entries(genreMap).sort((a, b) => b[1] - a[1]);
+
+    // Update KPI Cards
+    document.getElementById('ugc-top-track').innerText = sortedTracks[0] ? sortedTracks[0][0] : '-';
+    document.getElementById('ugc-top-track-artist').innerText = sortedTracks[0] ? sortedTracks[0][1].artist : '-';
+    document.getElementById('ugc-total-creations').innerText = formatCompactNumber(totalCreations);
+    document.getElementById('ugc-total-views').innerText = formatCompactNumber(totalViews);
+    document.getElementById('ugc-top-artist').innerText = sortedArtists[0] ? sortedArtists[0][0] : '-';
+    document.getElementById('ugc-top-artist-count').innerText = `${formatCompactNumber(sortedArtists[0] ? sortedArtists[0][1] : 0)} Creations`;
+    document.getElementById('ugc-top-territory').innerText = sortedTerritories[0] ? sortedTerritories[0][0] : '-';
+    document.getElementById('ugc-top-territory-count').innerText = `${formatCompactNumber(sortedTerritories[0] ? sortedTerritories[0][1] : 0)} Creations`;
+
+    // Core Metrics Strip
+    document.getElementById('core-ugc-creations').innerText = formatCompactNumber(totalCreations);
+    document.getElementById('core-ugc-views').innerText = formatCompactNumber(totalViews);
+    document.getElementById('core-ugc-likes').innerText = formatCompactNumber(totalLikes);
+    document.getElementById('core-ugc-shares').innerText = formatCompactNumber(totalShares);
+    document.getElementById('core-ugc-comments').innerText = formatCompactNumber(totalComments);
+    document.getElementById('core-ugc-favourites').innerText = formatCompactNumber(totalFavourites);
+
+    // Top Territories Ranking
+    const terrEl = document.getElementById('ugc-territories-ranking');
+    if (terrEl) {
+        terrEl.innerHTML = sortedTerritories.length === 0
+            ? `<p style="color:#777; font-size:13px;">Belum ada data wilayah.</p>`
+            : sortedTerritories.slice(0, 5).map(([name, val], i) => {
+                const pct = totalCreations > 0 ? ((val / totalCreations) * 100).toFixed(2) : '0.00';
+                return `
+                    <div class="ranking-row-item">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span class="ranking-num">${i + 1}</span>
+                            <strong style="font-size:13px; color:#fff;">${name}</strong>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:800; font-size:13px; color:#fff;">${val.toLocaleString('id-ID')}</div>
+                            <div style="font-size:10px; color:#888;">${pct}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+    }
+
+    // Top Genres Ranking
+    const genreEl = document.getElementById('ugc-genres-ranking');
+    if (genreEl) {
+        genreEl.innerHTML = sortedGenres.length === 0
+            ? `<p style="color:#777; font-size:13px;">Belum ada data genre.</p>`
+            : sortedGenres.slice(0, 5).map(([name, val], i) => {
+                const pct = totalCreations > 0 ? ((val / totalCreations) * 100).toFixed(2) : '0.00';
+                return `
+                    <div class="ranking-row-item">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span class="ranking-num">${i + 1}</span>
+                            <strong style="font-size:13px; color:#fff;">${name}</strong>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:800; font-size:13px; color:#fff;">${val.toLocaleString('id-ID')}</div>
+                            <div style="font-size:10px; color:#888;">${pct}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+    }
+
+    // Top Performing List
+    const topPerfEl = document.getElementById('ugc-top-performing-list');
+    if (topPerfEl) {
+        topPerfEl.innerHTML = sortedTracks.length === 0
+            ? `<p style="color:#777; font-size:13px;">Belum ada data performa UGC.</p>`
+            : sortedTracks.slice(0, 5).map(([title, info]) => `
+                <div style="background:#191920; border:1px solid #282832; border-radius:14px; padding:14px; margin-bottom:10px;">
+                    <div style="font-weight:800; font-size:14px; color:#fff;">${title}</div>
+                    <div style="font-size:12px; color:#888; margin-bottom:10px;">${info.artist}</div>
+                    <div class="core-metrics-strip" style="margin-top:0;">
+                        <div class="core-metric-cell"><span>Creations</span><strong>${formatCompactNumber(info.creations)}</strong></div>
+                        <div class="core-metric-cell"><span>Views</span><strong>${formatCompactNumber(info.views)}</strong></div>
+                        <div class="core-metric-cell"><span>Likes*</span><strong>${formatCompactNumber(info.likes)}</strong></div>
+                        <div class="core-metric-cell"><span>Shares*</span><strong>${formatCompactNumber(info.shares)}</strong></div>
+                        <div class="core-metric-cell"><span>Comments*</span><strong>${formatCompactNumber(info.comments)}</strong></div>
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    // Grafik Multi-Platform UGC Over Time (TikTok, Facebook, Instagram)
+    const bucketCount = Math.min(days, 14);
+    const stepDays = Math.max(1, Math.ceil(days / bucketCount));
+    const labels = [];
+    const tiktokSeries = [];
+    const fbSeries = [];
+    const igSeries = [];
+
+    const extractMetricVal = (item) => {
+        if (currentUgcChartMetric === 'views') return parseInt(item.ugcViews || 0);
+        if (currentUgcChartMetric === 'engagement') {
+            return parseInt(item.ugcLikes || 0) + parseInt(item.ugcShares || 0) + parseInt(item.ugcComments || 0);
+        }
+        return parseInt(item.ugcCreations || 0);
+    };
+
+    for (let i = bucketCount - 1; i >= 0; i--) {
+        const endD = new Date();
+        endD.setHours(23, 59, 59, 999);
+        endD.setDate(endD.getDate() - (i * stepDays));
+
+        const startD = new Date(endD);
+        startD.setHours(0, 0, 0, 0);
+        startD.setDate(startD.getDate() - (stepDays - 1));
+
+        labels.push(`${String(endD.getDate()).padStart(2, '0')}-${String(endD.getMonth() + 1).padStart(2, '0')}`);
+
+        let tt = 0, fb = 0, ig = 0;
+        filtered.forEach(item => {
+            const dt = getEntryDateObj(item);
+            if (dt >= startD && dt <= endD) {
+                const val = extractMetricVal(item);
+                const plat = (item.topPlatform || 'TikTok').toLowerCase();
+                if (plat.includes('facebook')) fb += val;
+                else if (plat.includes('instagram')) ig += val;
+                else tt += val;
+            }
+        });
+        tiktokSeries.push(tt);
+        fbSeries.push(fb);
+        igSeries.push(ig);
+    }
+
+    const ugcCtx = document.getElementById('ugcTrendsChart');
+    if (ugcCtx) {
+        if (ugcChartInstance) ugcChartInstance.destroy();
+        ugcChartInstance = new Chart(ugcCtx, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    { label: 'TikTok', data: tiktokSeries, borderColor: '#ffffff', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 2.5, tension: 0.4 },
+                    { label: 'Facebook', data: fbSeries, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.08)', borderWidth: 2.5, tension: 0.4 },
+                    { label: 'Instagram', data: igSeries, borderColor: '#ff0050', backgroundColor: 'rgba(255,0,80,0.08)', borderWidth: 2.5, tension: 0.4 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#ccc', font: { size: 11 } } } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { ticks: { color: '#888', maxRotation: 0 }, grid: { display: false } }
+                }
+            }
+        });
+    }
+}
+
+// ==========================================
+// HANDLER DROPDOWN & PREVIEW UPLOAD
+// ==========================================
 window.onclick = function(event) {
     const dropdown = document.getElementById('profile-dropdown');
     if (dropdown && dropdown.classList.contains('active')) {
@@ -1010,10 +1768,7 @@ document.querySelectorAll('.faq-question').forEach(btn => {
     btn.addEventListener('click', () => btn.parentElement.classList.toggle('active'));
 });
 
-// ==========================================
-// LOGIKA INSTANT PREVIEW AUDIO & ARTWORK
-// ==========================================
-document.getElementById('audio-file').addEventListener('change', function(event) {
+document.getElementById('audio-file')?.addEventListener('change', function(event) {
     const file = event.target.files[0];
     const previewContainer = document.getElementById('audio-preview-container');
     const player = document.getElementById('audio-preview-player');
@@ -1023,7 +1778,7 @@ document.getElementById('audio-file').addEventListener('change', function(event)
     }
 });
 
-document.getElementById('artwork-file').addEventListener('change', async function(event) {
+document.getElementById('artwork-file')?.addEventListener('change', async function(event) {
     const file = event.target.files[0];
     const previewContainer = document.getElementById('artwork-preview-container');
     const previewImg = document.getElementById('artwork-preview-img');
@@ -1046,124 +1801,6 @@ document.getElementById('artwork-file').addEventListener('change', async functio
         }
     }
 });
-
-// ==========================================
-// LOGIKA USER: MEMUAT ANALITIK & GRAFIK
-// ==========================================
-let myChartInstance = null;
-
-function loadUserAnalytics(uid) {
-    const royaltyTable = document.getElementById('royalty-table-body');
-    if (!royaltyTable) return;
-
-    db.collection('analytics').where('uid', '==', uid).onSnapshot(snap => {
-        if (snap.empty) return;
-        royaltyTable.innerHTML = "";
-        let totalStreams = 0;
-        let topSongName = "-";
-        let maxStreams = 0;
-        let monthlyData = { "April": 0, "Mei": 0, "Juni": 0 }; 
-
-        snap.forEach(doc => {
-            const d = doc.data();
-            totalStreams += parseInt(d.streams || 0);
-
-            if (parseInt(d.streams || 0) > maxStreams) {
-                maxStreams = d.streams;
-                topSongName = d.title;
-            }
-            monthlyData["Juni"] += parseInt(d.streams || 0); 
-
-            royaltyTable.innerHTML += `
-                <tr>
-                    <td style="font-weight:700; font-size:13px;">${d.title}</td>
-                    <td><span style="background:#e3f2fd; color:#0d47a1; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold;">${d.topPlatform || 'Spotify'}</span></td>
-                    <td style="font-weight:600;">${parseInt(d.streams).toLocaleString('id-ID')} Streams</td>
-                    <td style="font-weight:800; color:#2e7d32;">+$${parseFloat(d.amount || 0).toFixed(2)}</td>
-                </tr>`;
-        });
-
-        document.getElementById('total-streams-display').innerText = totalStreams.toLocaleString('id-ID');
-        document.getElementById('top-song-display').innerText = topSongName;
-        renderAnalyticsChart(Object.keys(monthlyData), Object.values(monthlyData));
-    });
-}
-
-function renderAnalyticsChart(labels, dataValues) {
-    const ctx = document.getElementById('analyticsChart');
-    if (!ctx) return;
-
-    if (myChartInstance) myChartInstance.destroy();
-
-    myChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Total Pemutaran Musik',
-                data: dataValues,
-                borderColor: '#ff0050', 
-                backgroundColor: 'rgba(255, 0, 80, 0.1)',
-                borderWidth: 3,
-                tension: 0.4,
-                fill: true
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { display: false } },
-                x: { grid: { display: false } }
-            }
-        }
-    });
-}
-
-// ==========================================
-// LOGIKA ADMIN: INPUT ROYALTI & ANALITIK
-// ==========================================
-async function submitRoyaltyAndAnalytics() {
-    if (!isAdminUser(auth.currentUser)) return alert("Akses ditolak.");
-    const uid = document.getElementById('admin-royalty-uid').value.trim();
-    const title = document.getElementById('admin-royalty-title').value.trim();
-    const platform = document.getElementById('admin-royalty-platform').value.trim();
-    const streams = parseInt(document.getElementById('admin-royalty-streams').value);
-    const amount = parseFloat(document.getElementById('admin-royalty-amount').value);
-
-    if(!uid || !title || !platform || isNaN(streams) || isNaN(amount)) {
-        return alert("Mohon isi semua kolom input data royalti secara valid!");
-    }
-
-    try {
-        await db.collection('analytics').add({
-            uid, title, topPlatform: platform, streams, amount,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        const userRef = db.collection('users').doc(uid);
-        const userDoc = await userRef.get();
-        let currentBalance = 0;
-        
-        if (userDoc.exists) currentBalance = parseFloat(userDoc.data().balance || 0);
-
-        await userRef.set({
-            balance: currentBalance + amount,
-            lastUpdate: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-
-        alert(`Sukses! Data royalti disimpan, saldo bertambah $${amount}`);
-        
-        document.getElementById('admin-royalty-uid').value = "";
-        document.getElementById('admin-royalty-title').value = "";
-        document.getElementById('admin-royalty-platform').value = "";
-        document.getElementById('admin-royalty-streams').value = "";
-        document.getElementById('admin-royalty-amount').value = "";
-    } catch (e) {
-        alert("Gagal memproses royalti: " + e.message);
-    }
-}
 
 // ==========================================
 // VALIDASI KALENDER & DSP SELECTION
