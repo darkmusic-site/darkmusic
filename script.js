@@ -733,7 +733,6 @@ function loadMyReleases(uid) {
             const effectiveStatus = resolveEffectiveReleaseStatus(d);
             const statusLagu = effectiveStatus.toLowerCase();
 
-            // Sinkronisasi otomatis ke Firestore jika tanggal rilis sudah tiba
             if ((d.status || '').toLowerCase() === 'approve' && effectiveStatus === 'Live') {
                 db.collection('releases').doc(docId).update({ status: 'Live' });
             }
@@ -865,10 +864,11 @@ function renderReleasesPage() {
 }
 
 // ==========================================
-// ADMIN PANEL TERPADU (KLIK ARTIS -> RILIS ARTIS + INPUT ANALITIK CEPAT)
+// ADMIN PANEL TERPADU + EDIT DATA ANALITIK / ROYALTI LAMA
 // ==========================================
 let adminAllUsers = [];
 let adminAllReleases = [];
+let adminAllAnalytics = [];
 let adminSelectedArtistUid = null;
 let adminArtistSearchQuery = "";
 
@@ -884,6 +884,7 @@ function loadAdminPanel() {
         adminAllUsers = users;
         populateAdminArtistDropdowns();
         renderAdminArtistCards();
+        renderAdminAnalyticsHistory();
     });
 
     db.collection('releases').orderBy('timestamp', 'desc').onSnapshot(snap => {
@@ -902,28 +903,198 @@ function loadAdminPanel() {
         renderAdminArtistCards();
         renderAdminFilteredReleases();
     });
+
+    db.collection('analytics').onSnapshot(snap => {
+        let entries = [];
+        snap.forEach(doc => entries.push({ id: doc.id, ...doc.data() }));
+        entries.sort((a, b) => getEntryDateObj(b) - getEntryDateObj(a));
+        adminAllAnalytics = entries;
+        renderAdminAnalyticsHistory();
+    });
 }
 
 function populateAdminArtistDropdowns() {
     const balSelect = document.getElementById('admin-balance-artist-select');
     const anaSelect = document.getElementById('admin-analytics-artist-select');
+    const histFilter = document.getElementById('admin-history-artist-filter');
     if (!balSelect || !anaSelect) return;
 
     const prevBal = balSelect.value;
     const prevAna = anaSelect.value;
+    const prevHist = histFilter ? histFilter.value : 'ALL';
 
     let optionsHtml = `<option value="">-- Pilih Nama Artis --</option>`;
+    let filterOptionsHtml = `<option value="ALL">Semua Artis (${adminAllUsers.length})</option>`;
+
     adminAllUsers.forEach(u => {
         const displayName = u.artistStageName || u.name || u.email || u.uid;
         const releaseCount = adminAllReleases.filter(r => r.uid === u.uid).length;
         optionsHtml += `<option value="${u.uid}">${displayName} (${releaseCount} Rilis) — ${u.email || ''}</option>`;
+        filterOptionsHtml += `<option value="${u.uid}">${displayName} — ${u.email || ''}</option>`;
     });
 
     balSelect.innerHTML = optionsHtml;
     anaSelect.innerHTML = optionsHtml;
+    if (histFilter) histFilter.innerHTML = filterOptionsHtml;
 
     if (prevBal) balSelect.value = prevBal;
     if (prevAna) anaSelect.value = prevAna;
+    if (histFilter && prevHist) histFilter.value = prevHist;
+}
+
+function renderAdminAnalyticsHistory() {
+    const tbody = document.getElementById('admin-analytics-history-body');
+    const filterEl = document.getElementById('admin-history-artist-filter');
+    if (!tbody) return;
+
+    const filterUid = filterEl ? filterEl.value : 'ALL';
+    const list = (filterUid && filterUid !== 'ALL')
+        ? adminAllAnalytics.filter(item => item.uid === filterUid)
+        : adminAllAnalytics;
+
+    if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:#888;">Belum ada laporan analitik yang tersimpan.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = list.map(item => {
+        const userObj = adminAllUsers.find(u => u.uid === item.uid);
+        const artistLabel = item.artist || (userObj ? (userObj.artistStageName || userObj.name || userObj.email) : item.uid);
+        const dateLabel = item.recordDate || getEntryDateObj(item).toISOString().slice(0, 10);
+        const streamsVal = parseInt(item.streams || 0).toLocaleString('id-ID');
+        const ugcCrVal = parseInt(item.ugcCreations || 0).toLocaleString('id-ID');
+        const ugcVwVal = parseInt(item.ugcViews || 0).toLocaleString('id-ID');
+        const amtVal = parseFloat(item.amount || 0).toFixed(2);
+
+        return `
+            <tr>
+                <td style="font-size:12px; color:#aaa; white-space:nowrap;">${dateLabel}</td>
+                <td>
+                    <div style="font-weight:700; color:#fff;">${item.title || '-'}</div>
+                    <div style="font-size:11px; color:#888;">${artistLabel}</div>
+                </td>
+                <td>
+                    <span style="background:rgba(255,0,80,0.16); color:#ff759f; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700;">${item.topPlatform || 'Spotify'}</span>
+                    <div style="font-size:11px; color:#999; margin-top:2px;">${item.country || 'Indonesia'}</div>
+                </td>
+                <td style="font-weight:600;">${streamsVal}</td>
+                <td>
+                    <div style="font-weight:700; color:#fff;">${ugcCrVal} UGC</div>
+                    <div style="font-size:11px; color:#888;">${ugcVwVal} views</div>
+                </td>
+                <td style="font-weight:800; color:${parseFloat(amtVal) > 0 ? '#2ecc71' : '#fbbf24'};">$${amtVal}</td>
+                <td style="white-space:nowrap;">
+                    <button type="button" class="btn-admin-edit-row" onclick="openEditAnalyticsModal('${item.id}')">✏️ Edit</button>
+                    <button type="button" class="btn-admin-del-row" onclick="deleteAnalyticsEntry('${item.id}')" title="Hapus Baris Ini">🗑️</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function openEditAnalyticsModal(docId) {
+    const entry = adminAllAnalytics.find(x => x.id === docId);
+    if (!entry) return alert("Data laporan tidak ditemukan.");
+
+    document.getElementById('edit-ana-doc-id').value = entry.id;
+    document.getElementById('edit-ana-uid').value = entry.uid || '';
+    document.getElementById('edit-ana-old-amount').value = parseFloat(entry.amount || 0);
+    document.getElementById('edit-ana-title').value = entry.title || '';
+    document.getElementById('edit-ana-date').value = entry.recordDate || getEntryDateObj(entry).toISOString().slice(0, 10);
+    document.getElementById('edit-ana-platform').value = entry.topPlatform || 'TikTok';
+    document.getElementById('edit-ana-country').value = entry.country || 'Indonesia';
+    document.getElementById('edit-ana-streams').value = parseInt(entry.streams || 0);
+    document.getElementById('edit-ana-ugc-creations').value = parseInt(entry.ugcCreations || 0);
+    document.getElementById('edit-ana-ugc-views').value = parseInt(entry.ugcViews || 0);
+    document.getElementById('edit-ana-amount').value = parseFloat(entry.amount || 0);
+
+    document.getElementById('admin-edit-analytics-modal').classList.remove('hidden');
+}
+
+function closeEditAnalyticsModal() {
+    document.getElementById('admin-edit-analytics-modal')?.classList.add('hidden');
+}
+
+async function saveEditedAnalytics() {
+    if (!isAdminUser(auth.currentUser)) return alert("Akses ditolak.");
+
+    const docId = document.getElementById('edit-ana-doc-id').value;
+    const uid = document.getElementById('edit-ana-uid').value;
+    const oldAmount = parseFloat(document.getElementById('edit-ana-old-amount').value) || 0;
+
+    const title = document.getElementById('edit-ana-title').value.trim();
+    const recordDate = document.getElementById('edit-ana-date').value || getTodayDateString();
+    const topPlatform = document.getElementById('edit-ana-platform').value;
+    const country = document.getElementById('edit-ana-country').value;
+    const streams = parseInt(document.getElementById('edit-ana-streams').value) || 0;
+    const ugcCreations = parseInt(document.getElementById('edit-ana-ugc-creations').value) || 0;
+    const ugcViews = parseInt(document.getElementById('edit-ana-ugc-views').value) || 0;
+    const newAmount = parseFloat(document.getElementById('edit-ana-amount').value) || 0;
+
+    if (!docId || !title) return alert("Judul lagu tidak boleh kosong.");
+
+    try {
+        await db.collection('analytics').doc(docId).update({
+            title,
+            recordDate,
+            topPlatform,
+            country,
+            streams,
+            ugcCreations,
+            ugcViews,
+            ugcLikes: Math.round(ugcViews * 0.046),
+            ugcShares: Math.round(ugcCreations * 0.35),
+            ugcComments: Math.round(ugcCreations * 0.53),
+            ugcFavourites: Math.round(ugcCreations * 0.016),
+            amount: newAmount,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        const diffAmount = newAmount - oldAmount;
+        if (uid && Math.abs(diffAmount) > 0.0001) {
+            const userRef = db.collection('users').doc(uid);
+            const userDoc = await userRef.get();
+            const currentBalance = userDoc.exists ? parseFloat(userDoc.data().balance || 0) : 0;
+            const updatedBalance = Math.max(0, currentBalance + diffAmount);
+
+            await userRef.set({
+                balance: updatedBalance,
+                lastUpdate: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        }
+
+        closeEditAnalyticsModal();
+        alert(`✅ Berhasil memperbarui laporan "${title}"!\nRoyalti diubah dari $${oldAmount.toFixed(2)} menjadi $${newAmount.toFixed(2)} dan saldo artis otomatis disinkronkan.`);
+    } catch (e) {
+        alert("Gagal menyimpan perubahan: " + e.message);
+    }
+}
+
+async function deleteAnalyticsEntry(docId) {
+    if (!isAdminUser(auth.currentUser)) return alert("Akses ditolak.");
+    const entry = adminAllAnalytics.find(x => x.id === docId);
+    if (!entry) return;
+
+    const amt = parseFloat(entry.amount || 0);
+    if (!confirm(`Hapus laporan "${entry.title}" (${entry.recordDate || '-'})?\n${amt > 0 ? `Saldo artis juga akan dikurangi $${amt.toFixed(2)}.` : ''}`)) {
+        return;
+    }
+
+    try {
+        await db.collection('analytics').doc(docId).delete();
+        if (entry.uid && amt > 0) {
+            const userRef = db.collection('users').doc(entry.uid);
+            const userDoc = await userRef.get();
+            const currentBalance = userDoc.exists ? parseFloat(userDoc.data().balance || 0) : 0;
+            await userRef.set({
+                balance: Math.max(0, currentBalance - amt),
+                lastUpdate: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        }
+        alert("Laporan analitik berhasil dihapus.");
+    } catch (e) {
+        alert("Gagal menghapus laporan: " + e.message);
+    }
 }
 
 function onAdminAnalyticsArtistChange() {
@@ -977,16 +1148,20 @@ function selectAdminArtist(uid) {
         adminSelectedArtistUid = null;
     } else {
         adminSelectedArtistUid = uid;
-        // Sekaligus sinkronkan ke dropdown analitik & saldo agar admin praktis
         const anaSelect = document.getElementById('admin-analytics-artist-select');
         const balSelect = document.getElementById('admin-balance-artist-select');
         const balUidInput = document.getElementById('admin-user-id');
+        const histFilter = document.getElementById('admin-history-artist-filter');
         if (anaSelect) {
             anaSelect.value = uid;
             onAdminAnalyticsArtistChange();
         }
         if (balSelect) balSelect.value = uid;
         if (balUidInput) balUidInput.value = uid;
+        if (histFilter) {
+            histFilter.value = uid;
+            renderAdminAnalyticsHistory();
+        }
     }
     renderAdminArtistCards();
     renderAdminFilteredReleases();
@@ -1209,7 +1384,7 @@ async function updateStatus(id, newStatus) {
 }
 
 // ==========================================
-// LOGIKA INPUT ANALITIK & ROYALTI CEPAT (MULTI-LAGU + NEGARA + PLATFORM)
+// LOGIKA INPUT ANALITIK & ROYALTI BARU (MULTI-LAGU + NEGARA + PLATFORM)
 // ==========================================
 async function submitRoyaltyAndAnalytics() {
     if (!isAdminUser(auth.currentUser)) return alert("Akses ditolak.");
@@ -1279,7 +1454,7 @@ async function submitRoyaltyAndAnalytics() {
             }, { merge: true });
         }
 
-        alert(`✅ Berhasil memperbarui analitik untuk ${selectedSongNodes.length} lagu sekaligus! Data otomatis terakumulasi ke rentang 7 hari, 14 hari, 30 hari, hingga 1 tahun.`);
+        alert(`✅ Berhasil menambahkan analitik untuk ${selectedSongNodes.length} lagu sekaligus!`);
 
         document.getElementById('admin-royalty-streams').value = "0";
         document.getElementById('admin-royalty-ugc-creations').value = "0";
@@ -1329,11 +1504,11 @@ function formatCompactNumber(num) {
 }
 
 function getEntryDateObj(entry) {
-    if (entry.timestamp && typeof entry.timestamp.toDate === 'function') {
-        return entry.timestamp.toDate();
-    }
     if (entry.recordDate) {
         return new Date(entry.recordDate + 'T12:00:00');
+    }
+    if (entry.timestamp && typeof entry.timestamp.toDate === 'function') {
+        return entry.timestamp.toDate();
     }
     return new Date();
 }
@@ -1395,7 +1570,6 @@ function renderDailyTrendsView() {
     const totalEl = document.getElementById('total-streams-display');
     if (totalEl) totalEl.innerText = totalStreams.toLocaleString('id-ID');
 
-    // Channel Ranking
     const chListEl = document.getElementById('channel-ranking-list');
     if (chListEl) {
         const sortedCh = Object.entries(channelTotals).sort((a, b) => b[1] - a[1]);
@@ -1414,7 +1588,6 @@ function renderDailyTrendsView() {
         }
     }
 
-    // Fan Favorite
     const fanEl = document.getElementById('fan-favorite-list');
     if (fanEl) {
         const sortedTracks = Object.entries(trackTotals).sort((a, b) => b[1].streams - a[1].streams).slice(0, 5);
@@ -1434,7 +1607,6 @@ function renderDailyTrendsView() {
             `).join('');
     }
 
-    // Global Reach
     const globalEl = document.getElementById('global-reach-list');
     if (globalEl) {
         const sortedCountries = Object.entries(countryTotals).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -1451,7 +1623,6 @@ function renderDailyTrendsView() {
             `).join('');
     }
 
-    // Grafik Streams Over Time
     const bucketCount = Math.min(days, 14);
     const stepDays = Math.max(1, Math.ceil(days / bucketCount));
     const labels = [];
@@ -1603,7 +1774,6 @@ function renderUgcTrendsView() {
     const sortedTerritories = Object.entries(territoryMap).sort((a, b) => b[1] - a[1]);
     const sortedGenres = Object.entries(genreMap).sort((a, b) => b[1] - a[1]);
 
-    // Update KPI Cards
     document.getElementById('ugc-top-track').innerText = sortedTracks[0] ? sortedTracks[0][0] : '-';
     document.getElementById('ugc-top-track-artist').innerText = sortedTracks[0] ? sortedTracks[0][1].artist : '-';
     document.getElementById('ugc-total-creations').innerText = formatCompactNumber(totalCreations);
@@ -1613,7 +1783,6 @@ function renderUgcTrendsView() {
     document.getElementById('ugc-top-territory').innerText = sortedTerritories[0] ? sortedTerritories[0][0] : '-';
     document.getElementById('ugc-top-territory-count').innerText = `${formatCompactNumber(sortedTerritories[0] ? sortedTerritories[0][1] : 0)} Creations`;
 
-    // Core Metrics Strip
     document.getElementById('core-ugc-creations').innerText = formatCompactNumber(totalCreations);
     document.getElementById('core-ugc-views').innerText = formatCompactNumber(totalViews);
     document.getElementById('core-ugc-likes').innerText = formatCompactNumber(totalLikes);
@@ -1621,7 +1790,6 @@ function renderUgcTrendsView() {
     document.getElementById('core-ugc-comments').innerText = formatCompactNumber(totalComments);
     document.getElementById('core-ugc-favourites').innerText = formatCompactNumber(totalFavourites);
 
-    // Top Territories Ranking
     const terrEl = document.getElementById('ugc-territories-ranking');
     if (terrEl) {
         terrEl.innerHTML = sortedTerritories.length === 0
@@ -1643,7 +1811,6 @@ function renderUgcTrendsView() {
             }).join('');
     }
 
-    // Top Genres Ranking
     const genreEl = document.getElementById('ugc-genres-ranking');
     if (genreEl) {
         genreEl.innerHTML = sortedGenres.length === 0
@@ -1665,7 +1832,6 @@ function renderUgcTrendsView() {
             }).join('');
     }
 
-    // Top Performing List
     const topPerfEl = document.getElementById('ugc-top-performing-list');
     if (topPerfEl) {
         topPerfEl.innerHTML = sortedTracks.length === 0
@@ -1685,7 +1851,6 @@ function renderUgcTrendsView() {
             `).join('');
     }
 
-    // Grafik Multi-Platform UGC Over Time (TikTok, Facebook, Instagram)
     const bucketCount = Math.min(days, 14);
     const stepDays = Math.max(1, Math.ceil(days / bucketCount));
     const labels = [];
