@@ -14,7 +14,7 @@
     <meta name="google-site-verification" content="eR6AKEuDk3v3swR-AvUBe3BsDLyInjs8zKqZd7cRthY" />
     <title>VanTone | Distribusi Musik Global</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
@@ -444,6 +444,236 @@
             background: rgba(255, 255, 255, 0.02);
         }
 
+        /* --- ANALITIK STUDIO (DAILY TRENDS, REVENUE OVERVIEW, UGC TRENDS) --- */
+        .analytics-subnav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .analytics-subnav::-webkit-scrollbar { display: none; }
+        .analytics-tab-btn {
+            background: #18181c;
+            border: 1px solid #2b2b32;
+            color: #b5b5bd;
+            padding: 9px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .analytics-tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(255, 0, 80, 0.35);
+        }
+        .badge-new-pill {
+            background: #ff6b00;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+            letter-spacing: 0.3px;
+        }
+        .analytics-filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .analytics-days-select {
+            background: #18181c !important;
+            border: 1px solid #32323b !important;
+            color: #ffffff !important;
+            padding: 9px 14px !important;
+            border-radius: 10px !important;
+            font-size: 0.85rem !important;
+            font-weight: 700 !important;
+            width: auto !important;
+            min-width: 155px;
+            margin-bottom: 0 !important;
+            cursor: pointer;
+        }
+        .kpi-hero-box {
+            background: linear-gradient(145deg, #151519 0%, #101014 100%);
+            border: 1px solid #26262e;
+            border-radius: 18px;
+            padding: 26px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .kpi-hero-label {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #a0a0ab;
+            margin-bottom: 8px;
+        }
+        .kpi-hero-value {
+            font-size: 2.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+        .ugc-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .ugc-kpi-card {
+            background: #16161a;
+            border: 1px solid #27272f;
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .ugc-kpi-card.highlight-card {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #1b1826 0%, #15151a 100%);
+            border-color: #322c4a;
+        }
+        .ugc-kpi-title {
+            font-size: 0.78rem;
+            color: #9e9ea9;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .ugc-kpi-main {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .ugc-kpi-sub {
+            font-size: 0.78rem;
+            color: #7e7e8a;
+        }
+        .ranking-row-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #17171c;
+            border: 1px solid #25252d;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+        .ranking-row-item:last-child { margin-bottom: 0; }
+        .ranking-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #24242d;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .metric-pill-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0 16px;
+        }
+        .metric-pill-btn {
+            background: #1b1b21;
+            border: 1px solid #2f2f38;
+            color: #b0b0ba;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .metric-pill-btn.active {
+            background: rgba(255, 0, 80, 0.16);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+        .core-metrics-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+            gap: 10px;
+            background: #16161b;
+            border: 1px solid #26262f;
+            border-radius: 14px;
+            padding: 14px;
+            margin-top: 16px;
+        }
+        .core-metric-cell span {
+            display: block;
+            font-size: 11px;
+            color: #8e8e99;
+            margin-bottom: 4px;
+        }
+        .core-metric-cell strong {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        /* --- ADMIN PANEL: KARTU ARTIS KLIK -> URUTAN RILIS ARTIS --- */
+        .admin-artist-card {
+            background: #16161a;
+            border: 1px solid #2a2a32;
+            border-radius: 16px;
+            padding: 18px;
+            transition: border-color 0.2s, transform 0.2s;
+            cursor: pointer;
+        }
+        .admin-artist-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .admin-artist-card.selected-artist {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary), 0 10px 28px rgba(255, 0, 80, 0.18);
+        }
+        .admin-multi-song-box {
+            max-height: 170px;
+            overflow-y: auto;
+            background: #16161a;
+            border: 1px solid #2e2e36;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+        }
+        .admin-song-check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            color: #eaeaea;
+        }
+        .admin-song-check-item:hover {
+            background: rgba(255, 0, 80, 0.12);
+        }
+        .admin-song-check-item input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
         /* --- PAGINATION KECIL (< 10/100 >) --- */
         .release-pagination-bar {
             display: flex;
@@ -500,10 +730,6 @@
             border-radius: 18px;
             padding: 20px 24px;
             margin-top: 4px;
-        }
-
-        #admin-panel .card-light {
-            color: #111 !important;
         }
 
         /* --- HALAMAN PROFIL ARTIS (SOUNDON STYLE) --- */
@@ -835,9 +1061,8 @@
 <main id="dashboard-content" class="hidden">
     <div class="container">
 
-        <!-- SECTION 1: RILISAN SAYA (DAFTAR LAGU DI ATAS, PAGINASI < 10/100 >, TOMBOL BUAT RILIS DI BAWAH) -->
+        <!-- SECTION 1: RILISAN SAYA -->
         <section id="library" class="dashboard">
-            <!-- Katalog Rilisan Saya -->
             <div id="my-releases-card" class="dash-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                     <div>
@@ -861,7 +1086,6 @@
                     </table>
                 </div>
 
-                <!-- KONTROL PAGINASI KECIL (< 10/100 >) MUNCUL OTOMATIS JIKA LAGU > 10 -->
                 <div id="release-pagination-bar" class="release-pagination-bar hidden">
                     <span id="release-pagination-summary" style="font-size: 12px; color: var(--text-muted);">Menampilkan 1-10 dari 0</span>
                     <div class="pagination-pill">
@@ -872,7 +1096,6 @@
                 </div>
             </div>
 
-            <!-- TOMBOL BUAT RILIS BARU DI BAWAH DAFTAR LAGU -->
             <div id="upload-teaser" class="bottom-add-release-box">
                 <div>
                     <h3 style="font-size: 1.05rem; margin-bottom: 4px;">Siap Merilis Lagu Baru ke 150+ Platform?</h3>
@@ -881,7 +1104,7 @@
                 <button onclick="showUploadForm()" class="btn-soundon" style="padding: 12px 28px; font-size: 14px;">+ Buat Rilis Baru</button>
             </div>
 
-            <!-- FORM DISTRIBUSI RILIS BARU (MUNCUL SAAT KLIK + BUAT RILIS BARU) -->
+            <!-- FORM DISTRIBUSI RILIS BARU -->
             <div id="real-upload-form" class="dash-card hidden" style="margin-top: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h3>Form Distribusi Rilis Baru</h3>
@@ -1024,7 +1247,7 @@
                     <textarea id="song-lyrics" rows="4" placeholder="Tempelkan lirik lengkap lagu Anda di sini tanpa tanda baca berlebihan..."></textarea>
                 </div>
 
-                <!-- AI TRANSPARENCY TAGS (STANDAR DSP & YOUAUX) -->
+                <!-- AI TRANSPARENCY TAGS -->
                 <div class="ai-box">
                     <div class="ai-box-title">Deklarasi AI-Generated (Transparansi DSP Global)</div>
                     <label class="ai-check-row">
@@ -1098,40 +1321,224 @@
             </div>
         </section>
 
-        <!-- SECTION 2: ANALITIK & RIWAYAT PENDAPATAN -->
+        <!-- SECTION 2: ANALITIK LENGKAP (DAILY TRENDS, REVENUE OVERVIEW, UGC TRENDS) -->
         <section id="earnings-history" class="dashboard hidden">
-            <div class="dash-card">
-                <h3 style="margin-bottom: 16px;">Statistik Streaming</h3>
-                <div style="display: flex; gap: 30px; margin-bottom: 20px;">
-                    <div>
-                        <span style="font-size: 12px; color: var(--text-muted);">Total Streams</span>
-                        <p id="total-streams-display" style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">0</p>
-                    </div>
-                    <div>
-                        <span style="font-size: 12px; color: var(--text-muted);">Lagu Terpopuler</span>
-                        <p id="top-song-display" style="font-size: 1.2rem; font-weight: 700;">-</p>
-                    </div>
-                </div>
-                <div style="height: 220px;"><canvas id="analyticsChart"></canvas></div>
+            <!-- Sub-Navigasi Analitik -->
+            <div class="analytics-subnav">
+                <button type="button" id="tab-btn-daily" class="analytics-tab-btn active" onclick="switchAnalyticsTab('daily')">Daily Trends</button>
+                <button type="button" id="tab-btn-revenue" class="analytics-tab-btn" onclick="switchAnalyticsTab('revenue')">Revenue Overview</button>
+                <button type="button" id="tab-btn-ugc" class="analytics-tab-btn" onclick="switchAnalyticsTab('ugc')">
+                    <span>UGC Trends</span>
+                    <span class="badge-new-pill">New!</span>
+                </button>
             </div>
 
-            <div class="dash-card">
-                <h3 style="margin-bottom: 14px;">Rincian Pendapatan Per Lagu</h3>
-                <div style="overflow-x: auto;">
-                    <table class="dash-table">
-                        <thead><tr><th>Judul</th><th>Platform</th><th>Streams</th><th>Royalti</th></tr></thead>
-                        <tbody id="royalty-table-body"></tbody>
-                    </table>
+            <!-- SUB-TAB 1: DAILY TRENDS -->
+            <div id="analytics-view-daily">
+                <div class="dash-card">
+                    <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;">Daily Trends</h2>
+                    <p style="color: var(--text-muted); font-size: 0.86rem; margin-bottom: 18px;">
+                        Pantauan real-time konsumsi katalog musik Anda di seluruh platform streaming global untuk mengidentifikasi tren dan pola harian.
+                    </p>
+
+                    <div class="analytics-filter-bar">
+                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <select id="daily-days-filter" class="analytics-days-select" onchange="refreshAnalyticsViews()">
+                                <option value="7">Last 7 Days</option>
+                                <option value="14">Last 14 Days</option>
+                                <option value="30">Last 30 Days</option>
+                                <option value="90">Last 90 Days</option>
+                                <option value="365">Last 1 Year</option>
+                            </select>
+                            <span style="font-size: 12px; color: #8c8c96;">Sources: Spotify, Apple Music, YouTube Art Tracks</span>
+                        </div>
+                        <span style="font-size: 12px; color: #8c8c96;">Last updated: <strong id="daily-last-updated" style="color: #fff;">-</strong></span>
+                    </div>
+
+                    <div class="kpi-hero-box">
+                        <div class="kpi-hero-label">Total Music Streams</div>
+                        <div id="total-streams-display" class="kpi-hero-value">0</div>
+                    </div>
+
+                    <div style="background: #151519; border: 1px solid #26262e; border-radius: 18px; padding: 20px; margin-bottom: 20px;">
+                        <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 14px;">Streams Per Channel Over Time</h3>
+                        <div class="form-grid-2" style="align-items: center;">
+                            <div id="channel-ranking-list">
+                                <p style="color: #777; font-size: 13px;">Belum ada data channel.</p>
+                            </div>
+                            <div style="height: 230px;"><canvas id="analyticsChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div style="background: #151519; border: 1px solid #26262e; border-radius: 18px; padding: 20px;">
+                            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">Fan Favorite</h3>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Top listening tracks</p>
+                            <div id="fan-favorite-list">
+                                <p style="color: #777; font-size: 13px;">Belum ada data lagu.</p>
+                            </div>
+                        </div>
+
+                        <div style="background: #151519; border: 1px solid #26262e; border-radius: 18px; padding: 20px;">
+                            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">Global Reach</h3>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Top countries listening to your music</p>
+                            <div id="global-reach-list">
+                                <p style="color: #777; font-size: 13px;">Belum ada data negara.</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="dash-card">
-                <h3 style="margin-bottom: 14px;">Riwayat Penarikan Dana</h3>
-                <div style="overflow-x: auto;">
-                    <table class="dash-table">
-                        <thead><tr><th>Tanggal</th><th>Metode</th><th>Jumlah</th><th>Status</th></tr></thead>
-                        <tbody id="earnings-table-body"></tbody>
-                    </table>
+            <!-- SUB-TAB 2: REVENUE OVERVIEW -->
+            <div id="analytics-view-revenue" class="hidden">
+                <div class="dash-card">
+                    <div class="analytics-filter-bar">
+                        <div>
+                            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 4px;">Revenue Overview</h2>
+                            <p style="color: var(--text-muted); font-size: 0.85rem;">Ringkasan estimasi royalti bersih dan riwayat pembayaran Anda.</p>
+                        </div>
+                        <select id="revenue-days-filter" class="analytics-days-select" onchange="refreshAnalyticsViews()">
+                            <option value="7">Last 7 Days</option>
+                            <option value="14">Last 14 Days</option>
+                            <option value="30" selected>Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                            <option value="365">Last 1 Year</option>
+                        </select>
+                    </div>
+
+                    <div class="kpi-hero-box">
+                        <div class="kpi-hero-label">Total Royalti Periode Ini</div>
+                        <div id="total-revenue-period-display" class="kpi-hero-value" style="color: #2ecc71;">$0.00</div>
+                    </div>
+
+                    <h3 style="margin-bottom: 14px; font-size: 1.05rem;">Rincian Pendapatan Per Lagu</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="dash-table">
+                            <thead><tr><th>Tanggal</th><th>Judul</th><th>Platform &amp; Negara</th><th>Streams / UGC</th><th>Royalti</th></tr></thead>
+                            <tbody id="royalty-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="dash-card">
+                    <h3 style="margin-bottom: 14px;">Riwayat Penarikan Dana</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="dash-table">
+                            <thead><tr><th>Tanggal</th><th>Metode</th><th>Jumlah</th><th>Status</th></tr></thead>
+                            <tbody id="earnings-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 3: UGC TRENDS -->
+            <div id="analytics-view-ugc" class="hidden">
+                <div class="dash-card">
+                    <div class="analytics-filter-bar">
+                        <div>
+                            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 4px;">UGC Trends</h2>
+                            <p style="color: var(--text-muted); font-size: 0.85rem;">Analisis viralitas dan dampak nyata katalog musik Anda di TikTok, Facebook &amp; Instagram.</p>
+                        </div>
+                        <select id="ugc-days-filter" class="analytics-days-select" onchange="refreshAnalyticsViews()">
+                            <option value="7">Last 7 Days</option>
+                            <option value="14">Last 14 Days</option>
+                            <option value="30">Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                            <option value="365">Last 1 Year</option>
+                        </select>
+                    </div>
+
+                    <p style="font-size: 12px; color: #8c8c96; margin-bottom: 14px;">Sources: TikTok, Facebook, Instagram</p>
+
+                    <div class="ugc-kpi-grid">
+                        <div class="ugc-kpi-card highlight-card">
+                            <div class="ugc-kpi-title">Top Track by Creations</div>
+                            <div id="ugc-top-track" class="ugc-kpi-main">-</div>
+                            <div id="ugc-top-track-artist" class="ugc-kpi-sub">-</div>
+                        </div>
+                        <div class="ugc-kpi-card">
+                            <div class="ugc-kpi-title">Total UGC Creations</div>
+                            <div id="ugc-total-creations" class="ugc-kpi-main">0</div>
+                            <div class="ugc-kpi-sub">UGC Content Created</div>
+                        </div>
+                        <div class="ugc-kpi-card">
+                            <div class="ugc-kpi-title">Total UGC Views</div>
+                            <div id="ugc-total-views" class="ugc-kpi-main">0</div>
+                            <div class="ugc-kpi-sub">Total Video Views</div>
+                        </div>
+                        <div class="ugc-kpi-card">
+                            <div class="ugc-kpi-title">Top Artist by Creations</div>
+                            <div id="ugc-top-artist" class="ugc-kpi-main">-</div>
+                            <div id="ugc-top-artist-count" class="ugc-kpi-sub">0 Creations</div>
+                        </div>
+                        <div class="ugc-kpi-card">
+                            <div class="ugc-kpi-title">Top Territory by Creations</div>
+                            <div id="ugc-top-territory" class="ugc-kpi-main">-</div>
+                            <div id="ugc-top-territory-count" class="ugc-kpi-sub">0 Creations</div>
+                        </div>
+                    </div>
+
+                    <!-- Catalog Performance & Chart -->
+                    <div style="background: #151519; border: 1px solid #26262e; border-radius: 18px; padding: 20px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                            <div>
+                                <h3 style="font-size: 1.05rem; font-weight: 800;">Catalog Performance</h3>
+                                <p style="font-size: 12px; color: var(--text-muted);">Performance Metrics Over Time (TikTok, Facebook, Instagram)</p>
+                            </div>
+                            <select id="ugc-channel-filter" class="analytics-days-select" onchange="refreshAnalyticsViews()">
+                                <option value="ALL">Channel: All</option>
+                                <option value="TikTok">TikTok</option>
+                                <option value="Facebook">Facebook</option>
+                                <option value="Instagram">Instagram</option>
+                            </select>
+                        </div>
+
+                        <div class="metric-pill-group">
+                            <button type="button" id="ugc-metric-creations" class="metric-pill-btn active" onclick="setUgcChartMetric('creations')">✓ Creations</button>
+                            <button type="button" id="ugc-metric-views" class="metric-pill-btn" onclick="setUgcChartMetric('views')">Views</button>
+                            <button type="button" id="ugc-metric-engagement" class="metric-pill-btn" onclick="setUgcChartMetric('engagement')">Engagement*</button>
+                        </div>
+
+                        <div style="height: 240px;"><canvas id="ugcTrendsChart"></canvas></div>
+
+                        <div class="core-metrics-strip">
+                            <div class="core-metric-cell"><span>Creations</span><strong id="core-ugc-creations">0</strong></div>
+                            <div class="core-metric-cell"><span>Views</span><strong id="core-ugc-views">0</strong></div>
+                            <div class="core-metric-cell"><span>Likes*</span><strong id="core-ugc-likes">0</strong></div>
+                            <div class="core-metric-cell"><span>Shares*</span><strong id="core-ugc-shares">0</strong></div>
+                            <div class="core-metric-cell"><span>Comments*</span><strong id="core-ugc-comments">0</strong></div>
+                            <div class="core-metric-cell"><span>Favourites*</span><strong id="core-ugc-favourites">0</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Top Territories & Top Genres -->
+                    <div class="form-grid-2" style="margin-bottom: 20px;">
+                        <div style="background: #151519; border: 1px solid #26262e; border-radius: 18px; padding: 20px;">
+                            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">Top territories by creations</h3>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Ranking by total content created</p>
+                            <div id="ugc-territories-ranking">
+                                <p style="color: #777; font-size: 13px;">Belum ada data wilayah.</p>
+                            </div>
+                        </div>
+
+                        <div style="background: #151519; border: 1px solid #26262e; border-radius: 18px; padding: 20px;">
+                            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">Top genres by creations</h3>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Ranking by total content created</p>
+                            <div id="ugc-genres-ranking">
+                                <p style="color: #777; font-size: 13px;">Belum ada data genre.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Performing Tracks -->
+                    <div style="background: #151519; border: 1px solid #26262e; border-radius: 18px; padding: 20px;">
+                        <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">Top Performing</h3>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Ranking by engagement metrics and content created</p>
+                        <div id="ugc-top-performing-list">
+                            <p style="color: #777; font-size: 13px;">Belum ada data performa lagu.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1151,9 +1558,8 @@
             <button onclick="requestWithdraw()" class="btn-soundon">Ajukan Penarikan</button>
         </section>
 
-        <!-- SECTION 4: HALAMAN PROFIL ARTIS (SOUNDON STYLE + UPLOAD LOGO 500x500 COMPRESSED) -->
+        <!-- SECTION 4: HALAMAN PROFIL ARTIS -->
         <section id="artist-profile" class="dashboard dash-card hidden">
-            <!-- Header Avatar + Nama + Tombol Edit -->
             <div class="artist-profile-header">
                 <img id="profile-page-avatar" src="https://via.placeholder.com/110" alt="Avatar Artis" class="artist-avatar-large">
                 <div class="artist-title-block">
@@ -1162,9 +1568,7 @@
                 </div>
             </div>
 
-            <!-- MODE TAMPILAN DATA (READ-ONLY) -->
             <div id="artist-profile-view">
-                <!-- Informasi Artis -->
                 <div class="profile-section-block">
                     <h3 class="profile-section-title">Informasi Artis</h3>
                     <div class="profile-info-grid">
@@ -1203,7 +1607,6 @@
                     </div>
                 </div>
 
-                <!-- Informasi Legal -->
                 <div class="profile-section-block">
                     <h3 class="profile-section-title">Informasi Legal</h3>
                     <div class="profile-info-grid">
@@ -1222,18 +1625,15 @@
                     </div>
                 </div>
 
-                <!-- Verifikasi Identitas Artis yang Diklaim -->
                 <div class="profile-section-block">
                     <h3 class="profile-section-title">Verifikasi identitas artis yang diklaim</h3>
                     <p id="view-claim-status" style="color: var(--text-muted); font-size: 0.9rem;">Lengkapi Informasi Artis dan Informasi Legal Anda untuk mengklaim dan memverifikasi profil artis resmi di seluruh platform.</p>
                 </div>
             </div>
 
-            <!-- MODE EDIT PROFIL ARTIS (LENGKAP + AUTO COMPRESS LOGO 500x500 KE CLOUDINARY) -->
             <div id="artist-profile-edit" class="hidden">
                 <h3 class="profile-section-title">Edit Informasi Artis &amp; Legal</h3>
 
-                <!-- Upload Foto Profil / Logo Artis 500x500 -->
                 <div class="avatar-upload-box">
                     <img id="edit-avatar-preview" src="https://via.placeholder.com/110" alt="Preview Logo 500x500" class="avatar-upload-preview">
                     <div style="flex: 1; min-width: 200px;">
@@ -1331,30 +1731,100 @@
         <!-- SECTION 6: ADMIN PANEL -->
         <section id="admin-panel" class="dashboard hidden">
             <div class="dash-card">
-                <h3 style="margin-bottom: 16px; color: var(--primary);">Admin Panel — Kontrol Rilis &amp; Saldo</h3>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+                <h3 style="margin-bottom: 16px; color: var(--primary);">Admin Panel — Kontrol Rilis, Saldo &amp; Analitik Cepat</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px;">
+                    <!-- KIRI: UPDATE SALDO MANUAL (UTUH) -->
                     <div>
                         <h4 style="margin-bottom: 10px;">Update Saldo Manual</h4>
+                        <label>Pilih Artis / Masukkan UID</label>
+                        <select id="admin-balance-artist-select" onchange="document.getElementById('admin-user-id').value = this.value">
+                            <option value="">-- Pilih Artis Cepat --</option>
+                        </select>
                         <input type="text" id="admin-user-id" placeholder="UID Artis">
-                        <input type="number" id="admin-amount" placeholder="Nominal Saldo ($)">
+                        <input type="number" step="0.01" id="admin-amount" placeholder="Nominal Saldo ($)">
                         <button onclick="updateBalance()" class="btn-nav-login">Update Saldo</button>
                     </div>
+
+                    <!-- KANAN: INPUT ANALITIK & ROYALTI SUPER CEPAT (DROPDOWN ARTIS, MULTI-LAGU, NEGARA, PLATFORM) -->
                     <div>
-                        <h4 style="margin-bottom: 10px;">Tambah Laporan Royalti</h4>
-                        <input type="text" id="admin-royalty-uid" placeholder="UID Artis">
-                        <input type="text" id="admin-royalty-title" placeholder="Judul Lagu">
-                        <input type="text" id="admin-royalty-platform" placeholder="Platform (mis. Spotify)">
-                        <input type="number" id="admin-royalty-streams" placeholder="Jumlah Streams">
-                        <input type="number" id="admin-royalty-amount" placeholder="Royalti ($)">
-                        <button onclick="submitRoyaltyAndAnalytics()" class="btn-nav-login">Kirim Royalti</button>
+                        <h4 style="margin-bottom: 10px;">Tambah Laporan Analitik &amp; Royalti</h4>
+                        
+                        <label>1. Pilih Artis</label>
+                        <select id="admin-analytics-artist-select" onchange="onAdminAnalyticsArtistChange()">
+                            <option value="">-- Pilih Nama Artis --</option>
+                        </select>
+                        <input type="hidden" id="admin-royalty-uid">
+
+                        <label>2. Pilih Lagu Rilisan Artis (Bisa centang banyak lagu sekaligus)</label>
+                        <div id="admin-analytics-songs-box" class="admin-multi-song-box">
+                            <p style="font-size: 12px; color: #777;">Pilih artis terlebih dahulu untuk memunculkan daftar lagunya...</p>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div>
+                                <label>3. Platform / Channel</label>
+                                <select id="admin-royalty-platform">
+                                    <option value="TikTok">TikTok (UGC &amp; Sound)</option>
+                                    <option value="YouTube Art Tracks">YouTube Art Tracks</option>
+                                    <option value="Spotify">Spotify</option>
+                                    <option value="Apple Music">Apple Music</option>
+                                    <option value="Instagram">Instagram</option>
+                                    <option value="Facebook">Facebook</option>
+                                    <option value="JOOX">JOOX</option>
+                                    <option value="Resso">Resso</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>4. Negara / Territory</label>
+                                <select id="admin-royalty-country">
+                                    <option value="Indonesia">Indonesia</option>
+                                    <option value="Malaysia">Malaysia</option>
+                                    <option value="Taiwan">Taiwan</option>
+                                    <option value="Singapore">Singapore</option>
+                                    <option value="Saudi Arabia">Saudi Arabia</option>
+                                    <option value="United States">United States</option>
+                                    <option value="India">India</option>
+                                    <option value="Philippines">Philippines</option>
+                                    <option value="Thailand">Thailand</option>
+                                    <option value="Japan">Japan</option>
+                                    <option value="South Korea">South Korea</option>
+                                    <option value="United Kingdom">United Kingdom</option>
+                                    <option value="Global">Global (Lainnya)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div>
+                                <label>Jumlah Music Streams</label>
+                                <input type="number" id="admin-royalty-streams" placeholder="0" value="0">
+                            </div>
+                            <div>
+                                <label>Jumlah UGC Creations (TikTok/FB/IG)</label>
+                                <input type="number" id="admin-royalty-ugc-creations" placeholder="Mis. 10000" value="0">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div>
+                                <label>Total UGC Views</label>
+                                <input type="number" id="admin-royalty-ugc-views" placeholder="Mis. 156100" value="0">
+                            </div>
+                            <div>
+                                <label>Royalti ($)</label>
+                                <input type="number" step="0.01" id="admin-royalty-amount" placeholder="0.00" value="0">
+                            </div>
+                        </div>
+
+                        <button onclick="submitRoyaltyAndAnalytics()" class="btn-nav-login" style="width: 100%; padding: 12px;">Kirim &amp; Update Analitik</button>
                     </div>
                 </div>
             </div>
 
-            <!-- DATABASE SEMUA DATA ARTIS & IDENTITAS LEGAL (KHUSUS ADMIN) -->
+            <!-- DATABASE ARTIS TERPADU (KLIK NAMA ARTIS -> MUNCULKAN URUTAN LAGU RILISAN ARTIS TERSEBUT) -->
             <div id="admin-artist-profiles-list" class="dash-card"></div>
 
-            <!-- DAFTAR RILIS MASUK -->
+            <!-- DAFTAR RILIS KHUSUS ARTIS TERPILIH / SEMUA RILIS -->
             <div id="admin-release-list"></div>
         </section>
     </div>
@@ -1428,6 +1898,6 @@
         }
     }
 </script>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>
