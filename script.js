@@ -518,7 +518,37 @@ function loadEarningsHistory(uid) {
 // ==========================================
 // AUTH & NAV
 // ==========================================
-function login() { auth.signInWithPopup(provider).catch(err => alert("Gagal Login: " + err.message)); }
+async function kirimNotifAdmin(nama, email) {
+    const token = "9027126369:AAE-zNWwAfUnn7nQJ3pD2tQjWKYtfgVj0Fw";
+    const chatId = "7899698151";
+    const pesan = `🔔 *User Baru Bergabung di Vantone!*\n\nNama: ${nama}\nEmail: ${email}`;
+
+    try {
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                chat_id: chatId,
+                text: pesan,
+                parse_mode: "Markdown"
+            })
+        });
+    } catch (err) {
+        console.error("Gagal kirim notif Telegram:", err);
+    }
+}
+
+function login() {
+    auth.signInWithPopup(provider)
+        .then((result) => {
+            const user = result.user;
+            if (result.additionalUserInfo && result.additionalUserInfo.isNewUser) {
+                kirimNotifAdmin(user.displayName || "Tanpa Nama", user.email || "-");
+            }
+        })
+        .catch(err => alert("Gagal Login: " + err.message));
+}
+
 function logout() { 
     if(confirm("Yakin ingin keluar?")) {
         auth.signOut().then(() => location.reload()); 
