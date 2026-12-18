@@ -519,24 +519,19 @@ function loadEarningsHistory(uid) {
 // AUTH & NAV
 // ==========================================
 async function kirimNotifAdmin(nama, email) {
-    const token = "9027126369:AAE-zNWwAfUnn7nQJ3pD2tQjWKYtfgVj0Fw";
-    const chatId = "7899698151";
-    const pesan = `🔔 *User Baru Bergabung di Vantone!*\n\nNama: ${nama}\nEmail: ${email}`;
+    const workerUrl = "https://vantonenotif.samsungsultra665.workers.dev/";
 
     try {
-        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        await fetch(workerUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                chat_id: chatId,
-                text: pesan,
-                parse_mode: "Markdown"
-            })
+            body: JSON.stringify({ nama, email })
         });
     } catch (err) {
-        console.error("Gagal kirim notif Telegram:", err);
+        console.error("Gagal kirim notif:", err);
     }
 }
+
 
 function login() {
     auth.signInWithPopup(provider)
