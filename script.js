@@ -549,6 +549,68 @@ function logout() {
         auth.signOut().then(() => location.reload()); 
     }
 }
+// ==========================================
+// REGISTER EMAIL + LINK VERIFIKASI
+// ==========================================
+function openRegisterModal() {
+    document.getElementById('register-modal').classList.remove('hidden');
+    document.getElementById('register-form-area').classList.remove('hidden');
+    document.getElementById('register-verify-msg').classList.add('hidden');
+}
+
+function closeRegisterModal() {
+    document.getElementById('register-modal').classList.add('hidden');
+}
+
+async function registerWithEmail() {
+    const artistName = document.getElementById('reg-artist-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const btn = document.getElementById('btn-register-submit');
+
+    if (!artistName || !email || password.length < 6) {
+        alert("Mohon isi Nama Artis, Email yang valid, dan Password minimal 6 karakter.");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Memproses...";
+
+    try {
+        // 1. Buat akun di Firebase Auth
+        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+        const user = userCredential.user;
+
+        // 2. Simpan Nama Artis ke profil Firebase Auth
+        await user.updateProfile({ displayName: artistName });
+
+        // 3. Simpan data awal ke Firestore (jika kamu pakai koleksi 'users')
+        if (typeof db !== 'undefined') {
+            await db.collection('users').doc(user.uid).set({
+                artistStageName: artistName,
+                email: email,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                emailVerified: false
+            }, { merge: true });
+        }
+
+        // 4. Kirim Email Link Verifikasi (Judul: Verify your email for VANTONE)
+        await user.sendEmailVerification();
+
+        // 5. Kirim notifikasi ke Telegram Admin via Cloudflare Worker
+        kirimNotifAdmin(artistName, email);
+
+        // 6. Tampilkan pesan cek email
+        document.getElementById('register-form-area').classList.add('hidden');
+        document.getElementById('register-verify-msg').classList.remove('hidden');
+    } catch (err) {
+        alert("Gagal Daftar: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Daftar Sekarang";
+    }
+}
+
 function toggleProfile(e) { e.stopPropagation(); document.getElementById('profile-dropdown').classList.toggle('active'); }
 
 function showSection(id) {
