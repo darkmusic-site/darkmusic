@@ -603,8 +603,16 @@ async function registerWithEmail() {
         // 6. Tampilkan pesan cek email
         document.getElementById('register-form-area').classList.add('hidden');
         document.getElementById('register-verify-msg').classList.remove('hidden');
-    } catch (err) {
-        alert("Gagal Daftar: " + err.message);
+        } catch (err) {
+        if (err.code === 'auth/email-already-in-use') {
+            alert("Email ini sudah terdaftar! Silakan langsung klik tombol 'Login' (gunakan Login Google jika sebelumnya mendaftar lewat Google).");
+        } else if (err.code === 'auth/invalid-email') {
+            alert("Format email tidak valid. Pastikan penulisan email sudah benar.");
+        } else if (err.code === 'auth/weak-password') {
+            alert("Password terlalu lemah. Gunakan minimal 6 karakter.");
+        } else {
+            alert("Gagal Daftar: " + err.message);
+        }
     } finally {
         btn.disabled = false;
         btn.innerText = "Daftar Sekarang";
