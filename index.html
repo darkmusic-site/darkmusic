@@ -955,6 +955,7 @@
                 <a href="sell.html">Sell Your Music</a>
             </nav>
             <button onclick="login()" class="btn-nav-login">Login</button>
+            <button onclick="openRegisterModal()" class="btn-nav-login" style="background:transparent; border:1px solid #fff; margin-left:6px;">Daftar</button>
             <button class="hamburger-toggle" id="hamburgerBtn" aria-label="Toggle Menu">
                 <span class="bar"></span>
                 <span class="bar"></span>
@@ -2080,6 +2081,36 @@
         }
     }
 </script>
+    <!-- Modal / Form Register Email -->
+<div id="register-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#141417; border:1px solid #2a2a30; border-radius:14px; padding:24px; width:100%; max-width:380px; color:#fff; font-family:sans-serif;">
+    <h3 style="margin:0 0 6px; font-size:20px;">Daftar Akun Artis</h3>
+    <p style="margin:0 0 18px; font-size:13px; color:#9a9aa6;">Buat akun menggunakan email untuk mulai rilis musik di VanTone.</p>
+
+    <div id="register-form-area">
+      <label style="font-size:12px; color:#bbb;">Nama Artis (Nama Profil)</label>
+      <input type="text" id="reg-artist-name" placeholder="Contoh: Adam Fajj" style="width:100%; box-sizing:border-box; padding:10px 12px; margin:6px 0 12px; border-radius:8px; border:1px solid #333; background:#1c1c21; color:#fff;">
+
+      <label style="font-size:12px; color:#bbb;">Email</label>
+      <input type="email" id="reg-email" placeholder="email@contoh.com" style="width:100%; box-sizing:border-box; padding:10px 12px; margin:6px 0 12px; border-radius:8px; border:1px solid #333; background:#1c1c21; color:#fff;">
+
+      <label style="font-size:12px; color:#bbb;">Password</label>
+      <input type="password" id="reg-password" placeholder="Minimal 6 karakter" style="width:100%; box-sizing:border-box; padding:10px 12px; margin:6px 0 18px; border-radius:8px; border:1px solid #333; background:#1c1c21; color:#fff;">
+
+      <button onclick="registerWithEmail()" id="btn-register-submit" style="width:100%; padding:11px; border:none; border-radius:8px; background:#e6004c; color:#fff; font-weight:bold; cursor:pointer;">Daftar Sekarang</button>
+    </div>
+
+    <div id="register-verify-msg" class="hidden" style="text-align:center; padding:10px 0;">
+      <div style="font-size:36px; margin-bottom:10px;">📩</div>
+      <h4 style="margin:0 0 8px;">Cek Email Kamu!</h4>
+      <p style="font-size:13px; color:#b0b0bc; line-height:1.5;">
+        Link verifikasi sudah dikirim dari <b>VanTone</b> ke email kamu. Klik link tersebut untuk mengaktifkan akun, lalu silakan login.
+      </p>
+    </div>
+
+    <button onclick="closeRegisterModal()" style="width:100%; margin-top:10px; padding:9px; border:1px solid #333; border-radius:8px; background:transparent; color:#aaa; cursor:pointer;">Tutup</button>
+  </div>
+</div>
 <script src="script.js?v=9"></script>
 </body>
 </html>
