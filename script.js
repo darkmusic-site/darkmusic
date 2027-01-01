@@ -550,7 +550,101 @@ function logout() {
     }
 }
 // ==========================================
-// REGISTER EMAIL + LINK VERIFIKASI
+// LOGIN MODAL (EMAIL + GOOGLE + LUPA PASSWORD)
+// ==========================================
+function login() {
+    document.getElementById('login-modal').classList.remove('hidden');
+}
+
+function closeLoginModal() {
+    document.getElementById('login-modal').classList.add('hidden');
+}
+
+function loginWithGoogle() {
+    auth.signInWithPopup(provider)
+        .then((result) => {
+            const user = result.user;
+            if (result.additionalUserInfo && result.additionalUserInfo.isNewUser) {
+                kirimNotifAdmin(user.displayName || "Tanpa Nama", user.email || "-");
+            }
+            closeLoginModal();
+        })
+        .catch(err => alert("Gagal Login Google: " + err.message));
+}
+
+async function loginWithEmail() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const btn = document.getElementById('btn-login-email');
+
+    if (!email || !password) {
+        alert("Mohon isi email dan password.");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Memeriksa...";
+
+    try {
+        const userCredential = await auth.signInWithEmailAndPassword(email, password);
+        const user = userCredential.user;
+
+        await user.reload();
+        if (!user.emailVerified) {
+            const kirimUlang = confirm(
+                "Email kamu belum diverifikasi!\n\n" +
+                "Silakan cek kotak masuk/spam untuk klik link verifikasi dari VANTONE.\n" +
+                "Klik OK jika ingin kami kirim ulang link verifikasi baru."
+            );
+            if (kirimUlang) {
+                await user.sendEmailVerification();
+                alert("Link verifikasi baru sudah dikirim ke " + email + ". Silakan cek inbox atau folder Spam.");
+            }
+            await auth.signOut();
+            return;
+        }
+
+        if (typeof db !== 'undefined') {
+            await db.collection('users').doc(user.uid).set({
+                emailVerified: true
+            }, { merge: true });
+        }
+
+        closeLoginModal();
+        location.reload();
+    } catch (err) {
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+            alert("Email atau password salah. Jika belum punya akun, silakan klik tombol 'Daftar'.");
+        } else {
+            alert("Gagal Masuk: " + err.message);
+        }
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Masuk dengan Email";
+    }
+}
+
+async function forgotPassword() {
+    const email = document.getElementById('login-email').value.trim();
+    if (!email) {
+        alert("Masukkan alamat email kamu di kolom Email terlebih dahulu, lalu klik 'Lupa password?'.");
+        return;
+    }
+
+    try {
+        await auth.sendPasswordResetEmail(email);
+        alert("Link untuk mengatur ulang password sudah dikirim ke " + email + ". Silakan cek kotak masuk atau folder Spam.");
+    } catch (err) {
+        if (err.code === 'auth/user-not-found') {
+            alert("Email tersebut belum terdaftar di VanTone.");
+        } else {
+            alert("Gagal mengirim reset password: " + err.message);
+        }
+    }
+}
+
+// ==========================================
+// REGISTER EMAIL + LINK VERIFIKASI (AUTO LOGOUT)
 // ==========================================
 function openRegisterModal() {
     document.getElementById('register-modal').classList.remove('hidden');
@@ -600,10 +694,13 @@ async function registerWithEmail() {
         // 5. Kirim notifikasi ke Telegram Admin via Cloudflare Worker
         kirimNotifAdmin(artistName, email);
 
-        // 6. Tampilkan pesan cek email
+        // 6. Langsung logout agar email palsu/belum verifikasi tidak bisa masuk
+        await auth.signOut();
+
+        // 7. Tampilkan pesan cek email
         document.getElementById('register-form-area').classList.add('hidden');
         document.getElementById('register-verify-msg').classList.remove('hidden');
-        } catch (err) {
+    } catch (err) {
         if (err.code === 'auth/email-already-in-use') {
             alert("Email ini sudah terdaftar! Silakan langsung klik tombol 'Login' (gunakan Login Google jika sebelumnya mendaftar lewat Google).");
         } else if (err.code === 'auth/invalid-email') {
@@ -661,6 +758,7 @@ function hideUploadForm() {
     document.getElementById('upload-teaser').classList.remove('hidden'); 
     document.getElementById('real-upload-form').classList.add('hidden'); 
 }
+
 
 // ==========================================
 // RILIS & TABEL DENGAN PAGINASI 10 LAGU + AUTO APPROVE -> LIVE
