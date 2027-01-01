@@ -2111,6 +2111,33 @@
     <button onclick="closeRegisterModal()" style="width:100%; margin-top:10px; padding:9px; border:1px solid #333; border-radius:8px; background:transparent; color:#aaa; cursor:pointer;">Tutup</button>
   </div>
 </div>
+    <!-- Modal / Form Login Email & Google -->
+<div id="login-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#141417; border:1px solid #2a2a30; border-radius:14px; padding:24px; width:100%; max-width:380px; color:#fff; font-family:sans-serif;">
+    <h3 style="margin:0 0 6px; font-size:20px;">Masuk ke VanTone</h3>
+    <p style="margin:0 0 18px; font-size:13px; color:#9a9aa6;">Gunakan email terdaftar atau akun Google kamu.</p>
+
+    <label style="font-size:12px; color:#bbb;">Email</label>
+    <input type="email" id="login-email" placeholder="email@contoh.com" style="width:100%; box-sizing:border-box; padding:10px 12px; margin:6px 0 12px; border-radius:8px; border:1px solid #333; background:#1c1c21; color:#fff;">
+
+    <label style="font-size:12px; color:#bbb;">Password</label>
+    <input type="password" id="login-password" placeholder="Masukkan password" style="width:100%; box-sizing:border-box; padding:10px 12px; margin:6px 0 6px; border-radius:8px; border:1px solid #333; background:#1c1c21; color:#fff;">
+
+    <div style="text-align:right; margin-bottom:16px;">
+      <a href="javascript:void(0)" onclick="forgotPassword()" style="font-size:12px; color:#e6004c; text-decoration:none;">Lupa password?</a>
+    </div>
+
+    <button onclick="loginWithEmail()" id="btn-login-email" style="width:100%; padding:11px; border:none; border-radius:8px; background:#e6004c; color:#fff; font-weight:bold; cursor:pointer;">Masuk dengan Email</button>
+
+    <div style="text-align:center; margin:14px 0; font-size:12px; color:#666;">— atau —</div>
+
+    <button onclick="loginWithGoogle()" style="width:100%; padding:10px; border:1px solid #444; border-radius:8px; background:#1c1c21; color:#fff; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+      <span>Login dengan Google</span>
+    </button>
+
+    <button onclick="closeLoginModal()" style="width:100%; margin-top:10px; padding:9px; border:1px solid #333; border-radius:8px; background:transparent; color:#aaa; cursor:pointer;">Tutup</button>
+  </div>
+</div>
 <script src="script.js?v=9"></script>
 </body>
 </html>
